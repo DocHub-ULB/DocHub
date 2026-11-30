@@ -85,6 +85,9 @@ legend + * { clear: left; }
 
 html { scrollbar-gutter: stable; }
 
+/* One focus ring for every control, shown only to keyboard users. */
+:focus-visible { outline: 3px solid var(--accent-soft); outline-offset: 2px; }
+
 body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: calc(var(--grid) * 2); }
 
 /* Every heading is display serif; pages only set size and line-height. */

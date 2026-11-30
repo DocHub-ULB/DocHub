@@ -159,7 +159,7 @@
     border-radius: var(--radius-sm);
     font: 14px var(--font-body);
 
-    &:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }
+    &:focus { border-color: var(--accent); }
 }
 
 /* Django sets aria-invalid on a field that has errors. */
@@ -500,7 +500,8 @@
     }
 }
 
-.ts-wrapper.focus .ts-control { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+/* The real input inside has no outline, so the box draws the focus ring. */
+.ts-wrapper.focus .ts-control { border-color: var(--accent); outline: 3px solid var(--accent-soft); outline-offset: 2px; }
 
 .ts-dropdown {
     position: absolute;
