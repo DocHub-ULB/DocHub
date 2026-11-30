@@ -163,7 +163,7 @@
 }
 
 .upload-dropzone:has(input:focus-visible) {
-    outline: 3px solid var(--accent-soft);
+    outline: 2px solid var(--accent);
     outline-offset: 2px;
     border-color: var(--accent);
 }
