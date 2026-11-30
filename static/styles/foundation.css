@@ -35,6 +35,9 @@
     --radius-sm: 4px;
     --radius: 6px;
 
+    /* The top bar, the pages and the footer share this width, so their left edges line up. */
+    --page-width: 1280px;
+
     /* Spacing unit; this is not a baseline grid. */
     --grid: 14px;
 
@@ -101,7 +104,7 @@ body { background: var(--bg); color: var(--ink); font-family: var(--font-body); 
 
 .page-content {
     flex: 1;
-    width: min(calc(100% - 24px), 1320px);
+    width: min(calc(100% - 24px), var(--page-width));
     margin: 24px auto 0;
 }
 
@@ -125,7 +128,7 @@ body { background: var(--bg); color: var(--ink); font-family: var(--font-body); 
 
 /* Inner wrapper of <main>; redesigned pages put their content in it. */
 .page {
-    max-width: 1280px;
+    max-width: var(--page-width);
     margin: 0 auto;
     width: 100%;
     padding: calc(var(--grid) / 2) 32px calc(var(--grid) * 8);

@@ -7,7 +7,7 @@
     border-bottom: 1px solid var(--rule);
 
     .topbar-inner {
-        max-width: 1280px;
+        max-width: var(--page-width);
         margin: 0 auto;
         padding: 14px 32px;
         display: grid;

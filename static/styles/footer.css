@@ -20,7 +20,8 @@
 }
 
 .footer-grid {
-    max-width: 1200px;
+    /* Minus the 32px side padding of .site-footer, so it lines up with .page. */
+    max-width: calc(var(--page-width) - 64px);
     margin: 0 auto;
     display: grid;
     grid-template-columns: 1.2fr 1fr 1fr 1fr;
@@ -63,7 +64,7 @@
 .footer-sticky-copy { font-size: 14px; line-height: 1.4; }
 
 .footer-bottom {
-    max-width: 1200px;
+    max-width: calc(var(--page-width) - 64px);
     margin: 40px auto 0;
     border-top: 1px dashed var(--rule);
     padding-top: 20px;
