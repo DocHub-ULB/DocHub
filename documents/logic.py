@@ -156,7 +156,7 @@ def add_file_to_course(
     extension: str,
     course: Course,
     tags: list[str | Tag],
-    user: User,
+    user: User | None,
     import_source: str | None = None,
     description: str = "",
 ) -> "Document":

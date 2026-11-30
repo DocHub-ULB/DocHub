@@ -154,7 +154,7 @@
                                     {% endif %}
                                 </h3>
                                 <div class="activity-meta">
-                                    <strong>{{ document.user.name }}</strong>
+                                    <strong>{{ document.user.name|default:"Théodore Verhaegen" }}</strong>
                                     a partagé dans
                                     <span class="activity-course">{{ document.course.slug|upper }}</span>
                                     &middot; <time datetime="{{ document.created|date:'c' }}">{{ document.created|timesince }}</time>
@@ -181,7 +181,7 @@
                             </p>
                             <h3 class="staff-pick-title">{{ staff_pick.name }}</h3>
                             <div class="staff-pick-meta">
-                                par {{ staff_pick.user.name }} &middot; {{ staff_pick.views }} vues
+                                par {{ staff_pick.user.name|default:"Théodore Verhaegen" }} &middot; {{ staff_pick.views }} vues
                             </div>
                             <a class="btn btn-sm" href="{% url 'document_show' staff_pick.pk %}">
                                 Voir le document

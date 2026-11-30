@@ -62,6 +62,7 @@ class UploadFileForm(DocumentForm):
             }
         ),
     )
+    anonymous = forms.BooleanField(required=False)
 
 
 class ReUploadForm(forms.ModelForm):

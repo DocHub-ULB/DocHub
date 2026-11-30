@@ -148,7 +148,7 @@
                                 {% endif %}
                             </h3>
                             <div class="doc-meta">
-                                <span>par <strong>{{ document.user.name }}</strong></span>
+                                <span>par <strong>{{ document.user.name|default:"Théodore Verhaegen" }}</strong></span>
                                 <time datetime="{{ document.date|date:'Y-m' }}">{{ document.date|date:"F Y" }}</time>
                                 <span class="doc-likes"
                                       title="{{ document.likes }} étudiant&middot;e{{ document.likes|pluralize }} {{ document.likes|pluralize:"a,ont" }} trouvé ce doc utile">

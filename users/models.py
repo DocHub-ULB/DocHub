@@ -77,7 +77,8 @@ class User(AbstractBaseUser):
         return self.is_staff or self.is_moderator
 
     def write_perm(self, obj):
-        if obj and (obj.user.id == self.id):
+        # An anonymous document has no user, so only moderators can edit it.
+        if obj and (obj.user_id == self.id):
             return True
 
         return self.moderation_perm(obj)

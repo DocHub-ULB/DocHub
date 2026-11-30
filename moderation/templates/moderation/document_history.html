@@ -19,7 +19,7 @@
                 — {{ document.course.slug|upper }} {{ document.course.name }}
             </p>
             <p class="page-head-note">
-                Partagé par {{ document.user.netid }} · {{ document.date|date:"d/m/Y" }}
+                Partagé par {{ document.user.netid|default:"Théodore Verhaegen" }} · {{ document.date|date:"d/m/Y" }}
             </p>
         </div>
 
