@@ -397,8 +397,8 @@ def test_moderation_profile_allows_former_moderator_with_logs(
 def test_add_unknown_netid_shows_an_error(client, moderator):
     login(client, moderator)
     resp = client.post(reverse("moderator_add"), {"netid": "nobody"})
-    assert resp.status_code == 302
-    assert resp.url == reverse("manage_moderators")
-    [message] = get_messages(resp.wsgi_request)
-    assert message.level_tag == "error"
-    assert "nobody" in str(message)
+    # The page comes back with the error under the field, not as a message
+    assert resp.status_code == 422
+    assert 'aria-invalid="true"' in resp.content.decode()
+    assert "« nobody »" in resp.content.decode()
+    assert not list(get_messages(resp.wsgi_request))

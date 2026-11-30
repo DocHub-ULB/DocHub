@@ -129,6 +129,11 @@ def process_representative_request(request, request_id):
 def manage_moderators(request):
     """Display moderator requests and direct promotion controls."""
     DailyStat.track(Metric.MODERATION_MANAGE_VIEW)
+    return render_manage_moderators(request, AddModeratorForm())
+
+
+def render_manage_moderators(request, add_form, status=200):
+    """The management page, with the add form empty or with its errors."""
     pending_requests = (
         RepresentativeRequest.objects.filter(processed=False)
         .select_related("user")
@@ -138,7 +143,8 @@ def manage_moderators(request):
     return render(
         request,
         "moderation/moderators_management.html",
-        {"pending_requests": pending_requests},
+        {"pending_requests": pending_requests, "add_form": add_form},
+        status=status,
     )
 
 
@@ -149,39 +155,32 @@ def moderator_add(request):
     """Add a new moderator using a validated Form."""
     form = AddModeratorForm(request.POST)
 
-    if form.is_valid():
-        netid_to_add = form.cleaned_data["netid"]
+    if not form.is_valid():
+        # Show the page again, with the error under the netid field.
+        return render_manage_moderators(request, form, status=422)
 
-        try:
-            target_user = User.objects.get(netid=netid_to_add)
+    target_user = User.objects.get(netid=form.cleaned_data["netid"])
 
-            if not target_user.is_staff and not target_user.is_moderator:
-                target_user.is_moderator = True
-                target_user.promoted_by = request.user
-                target_user.save(update_fields=["is_moderator", "promoted_by"])
+    if not target_user.is_staff and not target_user.is_moderator:
+        target_user.is_moderator = True
+        target_user.promoted_by = request.user
+        target_user.save(update_fields=["is_moderator", "promoted_by"])
 
-                # FIX : Close any pending request for this user automatically
-                RepresentativeRequest.objects.filter(
-                    user=target_user, processed=False
-                ).update(processed=True, rejection_reason="")
+        # FIX : Close any pending request for this user automatically
+        RepresentativeRequest.objects.filter(user=target_user, processed=False).update(
+            processed=True, rejection_reason=""
+        )
 
-                ModerationLog.track(
-                    user=request.user,
-                    content_object=target_user,
-                    values={"is_moderator": (False, True)},
-                )
-                messages.success(
-                    request, f"{target_user.netid} est maintenant modérateur·trice !"
-                )
-            else:
-                messages.info(
-                    request, f"{target_user.netid} a déjà les droits de modération."
-                )
-        except User.DoesNotExist:
-            messages.error(
-                request,
-                f"Aucun·e étudiant·e avec le netid « {netid_to_add} » n'a été trouvé·e.",
-            )
+        ModerationLog.track(
+            user=request.user,
+            content_object=target_user,
+            values={"is_moderator": (False, True)},
+        )
+        messages.success(
+            request, f"{target_user.netid} est maintenant modérateur·trice !"
+        )
+    else:
+        messages.info(request, f"{target_user.netid} a déjà les droits de modération.")
 
     return redirect("manage_moderators")
 
