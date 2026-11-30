@@ -124,7 +124,10 @@
     display: flex;
     flex-wrap: wrap;
     align-items: flex-end;
-    gap: 12px;
+    gap: 4px 12px;
+
+    /* The error takes its own line, so the button stays next to the field. */
+    .invalid-feedback { flex-basis: 100%; }
 }
 
 .netid-field { width: 260px; }

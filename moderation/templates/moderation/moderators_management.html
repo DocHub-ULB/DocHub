@@ -92,11 +92,11 @@
                            id="netid" name="netid" placeholder="Ex: blabevue" required
                            value="{{ add_form.netid.value|default:"" }}"
                            {% if add_form.netid.errors %}aria-invalid="true" aria-describedby="netid-error"{% endif %}>
-                    {% if add_form.netid.errors %}
-                        <div class="invalid-feedback" id="netid-error">{{ add_form.netid.errors.0 }}</div>
-                    {% endif %}
                 </div>
                 <button type="submit" class="btn btn-primary">Promouvoir</button>
+                {% if add_form.netid.errors %}
+                    <div class="invalid-feedback" id="netid-error">{{ add_form.netid.errors.0 }}</div>
+                {% endif %}
             </form>
         </div>
     </div>
