@@ -152,7 +152,7 @@
                                 <h3 class="activity-title">
                                     {{ document.name|capfirst }}
                                     {% if document.staff_pick %}
-                                        <span class="staff-pick-badge">{% include "icons/sparkle.html" %} staff pick</span>
+                                        <span class="staff-pick-badge">★ staff pick</span>
                                     {% endif %}
                                 </h3>
                                 <div class="activity-meta">
@@ -176,7 +176,7 @@
                 <aside class="sidebar">
                     {% if staff_pick %}
                         <div class="card staff-pick-card">
-                            <div class="eyebrow">{% include "icons/sparkle.html" %} Staff pick</div>
+                            <div class="eyebrow">★ Staff pick</div>
                             <p class="staff-pick-note">
                                 Un document mis en avant par l'équipe de modération.
                                 <a href="{% url 'moderation_about' %}">Comment ça marche&nbsp;?</a>
