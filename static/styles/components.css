@@ -12,7 +12,7 @@
     border: 1px solid var(--rule);
     background: var(--bg-raised);
     color: var(--ink);
-    line-height: 1.5;
+    line-height: var(--leading-md);
     text-decoration: none;
     vertical-align: middle;
     cursor: pointer;
@@ -62,7 +62,7 @@
     align-items: center;
     gap: 4px;
     padding: calc(var(--grid) / 2) 8px;
-    line-height: var(--grid);
+    line-height: var(--leading-2xs);
     font-size: var(--text-2xs);
     font-weight: 500;
     border-radius: var(--radius-pill);
@@ -89,9 +89,9 @@
     border: 1px solid var(--rule);
     border-radius: var(--radius);
     font-size: var(--text-md);
-    line-height: calc(var(--grid) * 2);
+    line-height: var(--leading-md);
 
-    > svg { flex-shrink: 0; margin-top: 3px; color: var(--ink-faint); }
+    > svg { flex-shrink: 0; color: var(--ink-faint); }
     a { color: var(--accent); font-weight: 500; }
 
     /* Variants also cover Django message tags (error/warning/info). */
@@ -193,7 +193,7 @@
     border-bottom: 1px solid var(--rule);
 
     h2 { margin: 0 0 4px; font-size: var(--text-lg); }
-    p { margin: 0; color: var(--ink-soft); font-size: var(--text-sm); line-height: calc(var(--grid) * 1.5); }
+    p { margin: 0; color: var(--ink-soft); font-size: var(--text-sm); line-height: var(--leading-sm); }
 }
 
 .report-body {
@@ -230,7 +230,7 @@
 
     input { flex-shrink: 0; margin-top: 3px; accent-color: var(--accent); }
     strong { display: block; font-size: var(--text-md); font-weight: 500; }
-    small { display: block; margin-top: 2px; color: var(--ink-faint); font-size: var(--text-xs); line-height: calc(var(--grid) * 1.25); }
+    small { display: block; margin-top: 2px; color: var(--ink-faint); font-size: var(--text-xs); line-height: var(--leading-xs); }
 }
 
 .report-comment textarea { width: 100%; resize: vertical; }
@@ -361,7 +361,7 @@
     h1 {
         margin-bottom: calc(var(--grid) / 2);
         font-size: var(--text-4xl);
-        line-height: calc(var(--grid) * 4);
+        line-height: var(--leading-4xl);
         overflow-wrap: anywhere;
     }
 
@@ -373,7 +373,7 @@
 .form-page-head .form-page-subject {
     color: var(--ink);
     font: 400 var(--text-xl) var(--font-display);
-    line-height: calc(var(--grid) * 2);
+    line-height: var(--leading-xl);
     overflow-wrap: anywhere;
 }
 
@@ -404,7 +404,7 @@
     box-shadow: var(--shadow-card);
 
     &[hidden] { display: none; }
-    .form-text { margin: 4px 0 0; line-height: calc(var(--grid) * 1.25); }
+    .form-text { margin: 4px 0 0; line-height: var(--leading-xs); }
 }
 
 /* A group of fields inside a form card, under a small title. */
@@ -430,7 +430,7 @@
 }
 
 @media (max-width: 640px) {
-    .form-page-head h1 { font-size: var(--text-3xl); line-height: calc(var(--grid) * 3); }
+    .form-page-head h1 { font-size: var(--text-3xl); line-height: var(--leading-3xl); }
     .form-card { padding-inline: 16px; }
     .form-actions .btn { width: 100%; }
     .form-actions :is(.btn-quiet, .form-actions-start) { order: 0; margin-right: 0; }

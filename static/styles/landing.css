@@ -21,7 +21,7 @@
     margin-bottom: calc(var(--grid) * 5);
 }
 
-.landing-hero-head .hero-eyebrow { margin: 0; max-width: 22rem; line-height: 1.4; }
+.landing-hero-head .hero-eyebrow { margin: 0; max-width: 22rem; line-height: var(--leading-xs); }
 .btn-lg { min-height: calc(var(--grid) * 3.5); padding: 0 22px; font-size: var(--text-base); }
 .landing-hero { position: relative; padding: calc(var(--grid) * 4) 0 calc(var(--grid) * 3); }
 
@@ -167,15 +167,15 @@
 
 .landing-hero h1 {
     font-size: clamp(var(--text-3xl), 6vw, var(--text-5xl));
-    line-height: 1.08;
+    line-height: var(--leading-5xl);
     margin: var(--grid) 0;
     overflow-wrap: anywhere;
     min-width: 0;
 }
 
-:is(.landing-hero, .landing-copy) .subhead { font-size: var(--text-lg); line-height: 1.5; color: var(--ink-soft); max-width: var(--measure-narrow); margin: 0 0 calc(var(--grid) * 1.5); }
+:is(.landing-hero, .landing-copy) .subhead { font-size: var(--text-lg); line-height: var(--leading-lg); color: var(--ink-soft); max-width: var(--measure-narrow); margin: 0 0 calc(var(--grid) * 1.5); }
 .landing-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; }
-.landing-fineprint { margin: var(--grid) 0 0; font-size: var(--text-sm); line-height: 1.5; color: var(--ink-faint); }
+.landing-fineprint { margin: var(--grid) 0 0; font-size: var(--text-sm); line-height: var(--leading-sm); color: var(--ink-faint); }
 .landing-fineprint a { color: var(--ink-soft); text-decoration: underline; text-underline-offset: 2px; }
 
 /*
@@ -186,8 +186,8 @@
 .noauth-preview { margin-bottom: calc(var(--grid) * 2); }
 /* Says out loud what kind of page is behind the wall: a course, a document. */
 .noauth-kind { display: flex; flex-wrap: wrap; gap: 6px; }
-.noauth-preview h1 { margin: 0 0 calc(var(--grid) * 1.5); font-size: clamp(var(--text-3xl), 5.5vw, var(--text-4xl)); line-height: 1.1; overflow-wrap: anywhere; }
-.noauth-preview p { margin: 0 0 var(--grid); line-height: 1.5; color: var(--ink-soft); }
+.noauth-preview h1 { margin: 0 0 calc(var(--grid) * 1.5); font-size: clamp(var(--text-3xl), 5.5vw, var(--text-4xl)); line-height: var(--leading-4xl); overflow-wrap: anywhere; }
+.noauth-preview p { margin: 0 0 var(--grid); line-height: var(--leading-base); color: var(--ink-soft); }
 .noauth-preview strong { color: var(--ink); font-weight: 600; }
 .noauth-preview > :last-child { margin-bottom: 0; }
 

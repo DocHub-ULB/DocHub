@@ -68,7 +68,8 @@ Colours are plain hex on purpose — no build step, readable by newcomers.
 
 ## Type roles
 - Sizes · only the eleven `--text-*` steps of the type scale in `foundation.css` (11, 12, 13, 14, 15, 18, 22, 28, 34, 44 and 64px). They are in rem, so text follows the reader's browser setting. A size between two steps takes the nearer one.
-- Hero h1 · Instrument Serif · `--text-5xl` (64px) / 1.15 · wt 400 · `-0.02em` · name gets a yellow marker-stroke (gradient behind text, not a box)
+- Line heights · each step has a `--leading-*` token next to it. A rule that sets a line height uses the token of its step: 1.5 for small text, 28px for body text and 22px titles, 1.2 for display titles, 1.15 for the hero. Only a single glyph or number in a fixed box uses 1.
+- Hero h1 · Instrument Serif · `--text-5xl` (64px) / `--leading-5xl` (1.15) · wt 400 · `-0.02em` · name gets a yellow marker-stroke (gradient behind text, not a box)
 - Page and section titles · Instrument Serif · `--text-3xl` (34px) · wt 400
 - List/doc titles · Instrument Serif · `--text-base` (15px) · wt 500
 - Eyebrow · the `.eyebrow` class · DM Sans · `--text-2xs` (11px) · wt 600 · uppercase · `0.12em` · `--ink-faint`

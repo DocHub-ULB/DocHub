@@ -24,7 +24,7 @@
     h1 {
         margin: 0 0 calc(var(--grid) * 2);
         font-size: var(--text-4xl);
-        line-height: calc(var(--grid) * 4);
+        line-height: var(--leading-4xl);
         transform: translateY(1.5px);
     }
 
@@ -122,7 +122,7 @@
         width: 220px;
         height: calc(var(--grid) * 3);
 
-        input { height: 100%; padding-block: 0; line-height: calc(var(--grid) * 2); }
+        input { height: 100%; padding-block: 0; line-height: var(--leading-md); }
     }
 
     @media (max-width: 760px) {
@@ -193,7 +193,7 @@
         align-items: center;
         column-gap: 10px;
         margin: 0;
-        font: 500 var(--text-base)/calc(var(--grid) * 2) var(--font-body);
+        font: 500 var(--text-base)/var(--leading-base) var(--font-body);
         letter-spacing: normal;
     }
 

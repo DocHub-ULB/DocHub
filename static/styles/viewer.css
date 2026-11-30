@@ -41,7 +41,7 @@
     font-family: var(--font-display);
     font-size: var(--text-base);
     font-weight: 500;
-    line-height: calc(var(--grid) * 2);
+    line-height: var(--leading-base);
     color: var(--ink);
     white-space: nowrap;
     overflow: hidden;
@@ -115,7 +115,7 @@
     margin: 0;
     font-size: var(--text-2xl);
     font-weight: 500;
-    line-height: 1.2;
+    line-height: var(--leading-2xl);
     color: var(--ink);
     overflow-wrap: anywhere;
 }

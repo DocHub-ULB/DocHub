@@ -17,7 +17,7 @@
 .finder-note svg { flex-shrink: 0; color: var(--ink-faint); }
 .finder-note strong { display: block; font-size: var(--text-md); font-weight: 600; color: var(--ink); }
 /* The body line-height is sized for 15px text and is far too loose at 13px. */
-.finder-note span { line-height: 1.5; }
+.finder-note span { line-height: var(--leading-sm); }
 /*
  * Breadcrumb on the left, and on the right a hand-written note with a drawn
  * arrow that tells you the archives link is at the bottom of the list.
@@ -37,7 +37,7 @@
     margin: -6px 0 calc(var(--grid) / 2);
     font-family: var(--font-hand);
     font-size: var(--text-lg);
-    line-height: 1.15;
+    line-height: var(--leading-lg);
     color: var(--accent);
     transform: rotate(-2deg);
 }
@@ -75,7 +75,7 @@
     gap: 8px;
     margin: calc(var(--grid) / 2) calc(var(--grid) / 2) var(--grid);
     font-size: var(--text-xl);
-    line-height: calc(var(--grid) * 2);
+    line-height: var(--leading-xl);
     color: var(--ink);
     overflow-wrap: anywhere;
 }
@@ -121,7 +121,7 @@
 .finder-hint { margin-top: calc(var(--grid) / 2); padding-bottom: 28px; border-top: 1px solid var(--rule); }
 .finder-hint > a { align-items: flex-start; }
 .finder-hint .finder-ico { margin-top: 2px; }
-.finder-hint .finder-name { font-size: var(--text-sm); line-height: 1.5; color: var(--ink-soft); }
+.finder-hint .finder-name { font-size: var(--text-sm); line-height: var(--leading-sm); color: var(--ink-soft); }
 .finder-hint > a:hover .finder-name { color: var(--ink); }
 
 /* Arrow coming from below the hint and pointing at the loop. */
