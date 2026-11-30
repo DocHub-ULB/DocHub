@@ -214,7 +214,8 @@ else:
         sentry_sdk.init(
             dsn=SENTRY_DSN,
             traces_sample_rate=1.0,
-            send_default_pii=False,
+            # Do not send who the user is (id, email, IP) or their cookies.
+            data_collection={"user_info": False, "cookies": {"mode": "off"}},
         )
 
     SESSION_ENGINE = "django.contrib.sessions.backends.cached_db"

@@ -11,7 +11,8 @@ dependencies = [
     "django-environ>=0.12.0",
     "furl>=2.1.4",
     "pillow>=11.1.0",
-    "pymupdf>=1.25.5",
+    # PyMuPDF 2.x adds onnxruntime, numpy and other heavy deps, see #431
+    "pymupdf>=1.25.5,<2",
     "pypdf>=5.4.0",
     "python-magic>=0.4.27",
     "python-slugify>=8.0.4",
