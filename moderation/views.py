@@ -9,7 +9,6 @@ from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
-from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from documents.models import Document
@@ -73,8 +72,11 @@ def process_representative_request(request, request_id):
     form = ProcessRepresentativeRequestForm(request.POST)
 
     if not form.is_valid():
-        url = reverse("manage_moderators") + "?error=reason"
-        return redirect(url)
+        messages.error(
+            request,
+            "Donne une raison d'au moins 10 caractères pour justifier le refus.",
+        )
+        return redirect("manage_moderators")
 
     action = form.cleaned_data["action"]
 
@@ -176,10 +178,10 @@ def moderator_add(request):
                     request, f"{target_user.netid} a déjà les droits de modération."
                 )
         except User.DoesNotExist:
-            url = (
-                reverse("manage_moderators") + f"?error=not_found&netid={netid_to_add}"
+            messages.error(
+                request,
+                f"Aucun·e étudiant·e avec le netid « {netid_to_add} » n'a été trouvé·e.",
             )
-            return redirect(url)
 
     return redirect("manage_moderators")
 
