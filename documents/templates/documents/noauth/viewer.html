@@ -1,7 +1,7 @@
 {% extends "noauth.html" %}
 {% load humanize %}
 
-{% block title %}{{ document.name }} (dans {{ document.course.slug|upper }}) - DocHub{% endblock %}
+{% block title %}{{ document.name }} (dans {{ document.course.slug|upper }}){% endblock %}
 
 {% block opengraph %}
     <meta property="og:title" content="{{ document.name }}" />

@@ -2,6 +2,8 @@
 
 {% load static %}
 
+{% block title %}Accueil{% endblock %}
+
 {% block head %}
     {# The hero photo is a CSS background: without this, the browser only finds it after it loads all the CSS. #}
     <link rel="preload" href="{% static "images/campus-hero.webp" %}" as="image" fetchpriority="high">
