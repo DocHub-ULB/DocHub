@@ -38,6 +38,10 @@
     /* The top bar, the pages and the footer share this width, so their left edges line up. */
     --page-width: 1280px;
 
+    /* Reading widths: a column of text, and a short blurb under a title. */
+    --measure: 40rem;
+    --measure-narrow: 34rem;
+
     /* Spacing unit; this is not a baseline grid. */
     --grid: 14px;
 

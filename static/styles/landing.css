@@ -25,11 +25,11 @@
 .btn-lg { min-height: calc(var(--grid) * 3.5); padding: 0 22px; font-size: 15px; }
 .landing-hero { position: relative; padding: calc(var(--grid) * 4) 0 calc(var(--grid) * 3); }
 
-.landing-hero-copy { max-width: 40rem; }
+.landing-hero-copy { max-width: var(--measure); }
 
 /* Logged-out utility pages reuse the hero's copy width without its photo. */
 .landing-copy {
-    max-width: 40rem;
+    max-width: var(--measure);
     padding-top: calc(var(--grid) * 4);
 }
 
@@ -173,7 +173,7 @@
     min-width: 0;
 }
 
-:is(.landing-hero, .landing-copy) .subhead { font-size: 18px; line-height: 1.5; color: var(--ink-soft); max-width: 34rem; margin: 0 0 calc(var(--grid) * 1.5); }
+:is(.landing-hero, .landing-copy) .subhead { font-size: 18px; line-height: 1.5; color: var(--ink-soft); max-width: var(--measure-narrow); margin: 0 0 calc(var(--grid) * 1.5); }
 .landing-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; }
 .landing-fineprint { margin: var(--grid) 0 0; font-size: 13px; line-height: 1.5; color: var(--ink-faint); }
 .landing-fineprint a { color: var(--ink-soft); text-decoration: underline; text-underline-offset: 2px; }

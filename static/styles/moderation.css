@@ -10,7 +10,7 @@
     }
 
     p {
-        max-width: 60ch;
+        max-width: var(--measure);
         margin: 0;
         color: var(--ink-faint);
         font-size: 14px;
@@ -21,9 +21,7 @@
 }
 
 .prose {
-    max-width: 640px;
-
-    &.is-wide { max-width: 720px; }
+    max-width: var(--measure);
 
     h2 {
         margin: calc(var(--grid) * 2) 0 var(--grid);

@@ -45,7 +45,7 @@
 
 /* Warm welcome greeting reuses the .home-hero shell; only the lede is extra. */
 .welcome-lede {
-    max-width: 34em;
+    max-width: var(--measure-narrow);
     margin: var(--grid) 0 0;
     color: var(--ink-soft);
     font-size: 17px;

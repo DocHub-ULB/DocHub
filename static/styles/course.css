@@ -28,7 +28,7 @@
         transform: translateY(1.5px);
     }
 
-    .course-description { max-width: 640px; margin: 0; color: var(--ink-soft); }
+    .course-description { max-width: var(--measure); margin: 0; color: var(--ink-soft); }
 
     .course-summary { flex: 1 1 auto; min-width: 0; }
 
@@ -235,7 +235,7 @@
     border: 1px solid var(--rule);
     border-radius: var(--radius);
 
-    p { max-width: 46em; margin: 8px auto 16px; color: var(--ink-soft); }
+    p { max-width: var(--measure); margin: 8px auto 16px; color: var(--ink-soft); }
 }
 
 .empty-state-icon {
