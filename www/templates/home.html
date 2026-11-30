@@ -63,7 +63,7 @@
 
         {% if request.user.is_moderator and not request.user.moderator_welcome_dismissed %}
             <div class="notice is-success announcement" role="status">
-                {% include "icons/check.html" %}
+                {% include "icons/check.html" with width=20 height=20 %}
                 <div class="announcement-body">
                     <strong>Félicitations&nbsp;!</strong> Tu es maintenant modérateur·trice sur DocHub.
                     {% if request.user.promoted_by %}
@@ -79,7 +79,7 @@
             </div>
         {% elif not request.user.is_moderator and not request.user.is_staff %}
             <div class="notice announcement" role="status">
-                {% include "icons/graduation-cap.html" %}
+                {% include "icons/graduation-cap.html" with width=20 height=20 %}
                 <div class="announcement-body">
                     <strong>Tu peux modérer DocHub&nbsp;!</strong>
                     Tu es délégué·e d'année, délégué·e cours de ton cercle ou dans un bureau

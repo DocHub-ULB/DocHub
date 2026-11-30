@@ -78,6 +78,7 @@ Colours are plain hex on purpose — no build step, readable by newcomers.
 - Footer · Ft3 index columns + one Ft5 statement column (tilted yellow sticky-note CTA), with account utilities (admin and sign-out) in the bottom rail.
 - Cards / list rows · `--bg-raised` or `--bg`, opaque, `--radius`, `--shadow-card`, `--rule` hairlines.
 - Votes · up/down arrows, `--positive` / `--negative` on cast.
+- Icons · two sizes. 16px next to text or in a button, 20px at the start of a notice or alone. Each file in `www/templates/icons/` holds its usual size; pass `width` and `height` only to get the other one.
 
 ## CTA voice
 - Primary · `--accent` fill · `--accent-ink` text · `--radius` · hover darkens 10%
