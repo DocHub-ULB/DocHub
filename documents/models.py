@@ -36,7 +36,11 @@ class Document(models.Model):
 
     description = models.TextField(blank=True)
     user = models.ForeignKey(
-        settings.AUTH_USER_MODEL, verbose_name="Utilisateur", on_delete=models.CASCADE
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        verbose_name="Utilisateur",
+        on_delete=models.CASCADE,
     )
     tags = models.ManyToManyField("tags.Tag", blank=True)
     created = models.DateTimeField(auto_now_add=True)

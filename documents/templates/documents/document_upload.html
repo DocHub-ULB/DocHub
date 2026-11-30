@@ -106,6 +106,20 @@
                         <p class="form-text">Sélectionne si possible les tags qui correspondent à ton document.</p>
                     </div>
 
+                    <label class="form-option" for="id_anonymous">
+                        <input type="checkbox" name="anonymous" id="id_anonymous"
+                               {% if form.anonymous.value %}checked{% endif %}>
+                        <span>
+                            <strong>Partager anonymement</strong>
+                            <small>
+                                Ton nom n'apparaîtra pas : le document sera signé par Théodore Verhaegen.
+                                Attention, c'est définitif :
+                                on ne garde aucun lien entre toi et ce document, donc tu ne pourras plus
+                                le modifier ni le supprimer toi-même par la suite.
+                            </small>
+                        </span>
+                    </label>
+
                     <div class="form-actions">
                         <button type="submit" class="btn btn-accent">
                             {% include "icons/upload.html" %}

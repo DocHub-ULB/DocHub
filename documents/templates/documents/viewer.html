@@ -23,7 +23,7 @@
                         {% endif %}
                     </h1>
                     <div class="viewer-meta">
-                        <span>par <strong>{{ document.user.fullname }}</strong></span>
+                        <span>par <strong>{{ document.user.fullname|default:"Théodore Verhaegen" }}</strong></span>
                         <span class="sep" aria-hidden="true">·</span>
                         <time datetime="{{ document.date|date:'Y-m' }}">{{ document.date|date:"F Y"|capfirst }}</time>
                         {% if document.size %}

@@ -71,7 +71,7 @@ def upload_file(request, slug):
                     extension=extension,
                     course=course,
                     tags=form.cleaned_data["tags"],
-                    user=request.user,
+                    user=None if form.cleaned_data["anonymous"] else request.user,
                     description=form.cleaned_data["description"],
                 )
             except ExisingChecksum as exc:
