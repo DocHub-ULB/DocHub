@@ -40,7 +40,10 @@ class DocumentForm(forms.ModelForm):
                 attrs={"class": "form-control", "placeholder": "Titre (optionnel)"}
             ),
             "description": forms.Textarea(
-                attrs={"class": "form-input", "placeholder": "Description (optionnel)"}
+                attrs={
+                    "class": "form-control",
+                    "placeholder": "Description (optionnel)",
+                }
             ),
             "tags": forms.SelectMultiple(
                 attrs={
@@ -56,11 +59,7 @@ class DocumentForm(forms.ModelForm):
 class UploadFileForm(DocumentForm):
     file = forms.FileField(
         validators=[validate_uploaded_file],
-        widget=forms.FileInput(
-            attrs={
-                "class": "file-upload",
-            }
-        ),
+        widget=forms.FileInput(),
     )
     anonymous = forms.BooleanField(required=False)
 
