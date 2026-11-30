@@ -67,11 +67,12 @@ Colours are plain hex on purpose — no build step, readable by newcomers.
 ```
 
 ## Type roles
-- Hero h1 · Instrument Serif · 64px / 1.15 · wt 400 · `-0.02em` · name gets a yellow marker-stroke (gradient behind text, not a box)
-- Section titles · Instrument Serif · ~32px · wt 400
-- List/doc titles · Instrument Serif · 15–16px · wt 500
-- Eyebrow · the `.eyebrow` class · DM Sans · 11px · wt 600 · uppercase · `0.12em` · `--ink-faint`
-- Meta (course codes, counts) · JetBrains Mono · 11–13px
+- Sizes · only the eleven `--text-*` steps of the type scale in `foundation.css` (11, 12, 13, 14, 15, 18, 22, 28, 34, 44 and 64px). They are in rem, so text follows the reader's browser setting. A size between two steps takes the nearer one.
+- Hero h1 · Instrument Serif · `--text-5xl` (64px) / 1.15 · wt 400 · `-0.02em` · name gets a yellow marker-stroke (gradient behind text, not a box)
+- Page and section titles · Instrument Serif · `--text-3xl` (34px) · wt 400
+- List/doc titles · Instrument Serif · `--text-base` (15px) · wt 500
+- Eyebrow · the `.eyebrow` class · DM Sans · `--text-2xs` (11px) · wt 600 · uppercase · `0.12em` · `--ink-faint`
+- Meta (course codes, counts) · JetBrains Mono · `--text-2xs` to `--text-sm` (11–13px)
 - Headings are always roman. Italic survives only as emphasis inside a heading or as body emphasis.
 
 ## Components
