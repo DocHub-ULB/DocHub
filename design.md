@@ -54,7 +54,7 @@ Colours are plain hex on purpose — no build step, readable by newcomers.
   /* Type — four families, each quarantined to a job. */
   --font-display: "Instrument Serif", "Times New Roman", serif; /* headings; italic = emphasis words only */
   --font-body:    "DM Sans", -apple-system, sans-serif;         /* 15px / 28px */
-  --font-mono:    "JetBrains Mono", ui-monospace, monospace;    /* eyebrows, course codes, meta */
+  --font-mono:    "JetBrains Mono", ui-monospace, monospace;    /* course codes, meta */
   --font-hand:    "Caveat", cursive;                            /* taglines + doodle labels ONLY */
 
   /* Rhythm & shape. --grid is a 14px spacing/line-height unit, NOT a baseline
@@ -70,7 +70,8 @@ Colours are plain hex on purpose — no build step, readable by newcomers.
 - Hero h1 · Instrument Serif · 64px / 1.15 · wt 400 · `-0.02em` · name gets a yellow marker-stroke (gradient behind text, not a box)
 - Section titles · Instrument Serif · ~32px · wt 400
 - List/doc titles · Instrument Serif · 15–16px · wt 500
-- Eyebrow / meta · JetBrains Mono · 11–13px · uppercase · `0.1–0.16em` · `--ink-faint`
+- Eyebrow · the `.eyebrow` class · DM Sans · 11px · wt 600 · uppercase · `0.12em` · `--ink-faint`
+- Meta (course codes, counts) · JetBrains Mono · 11–13px
 - Headings are always roman. Italic survives only as emphasis inside a heading or as body emphasis.
 
 ## Components

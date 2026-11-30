@@ -47,7 +47,7 @@
                         {% regroup column.children by category.type_heading as children_groups %}
                         {% for type in children_groups %}
                             {% if type.grouper %}
-                                <li class="finder-group">
+                                <li class="finder-group eyebrow">
                                     {% include "icons/graduation-cap.html" %}
                                     {{ type.grouper }}
                                 </li>
@@ -66,7 +66,7 @@
                         {% regroup column.courses by heading as course_groups %}
                         {% for group in course_groups %}
                             {% if group.grouper %}
-                                <li class="finder-group">{{ group.grouper }}</li>
+                                <li class="finder-group eyebrow">{{ group.grouper }}</li>
                             {% endif %}
                             {% for entry in group.list %}
                                 <li class="finder-item">

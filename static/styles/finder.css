@@ -89,11 +89,6 @@
     margin: var(--grid) calc(var(--grid) / 2) calc(var(--grid) / 2);
     padding-bottom: calc(var(--grid) / 2);
     border-bottom: 1px solid var(--rule);
-    font-family: var(--font-mono);
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-    color: var(--ink-faint);
 }
 
 .finder-group:first-child { margin-top: calc(var(--grid) / 2); }
