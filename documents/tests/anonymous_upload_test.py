@@ -78,6 +78,9 @@ def test_only_moderators_can_edit_anonymous_documents(client, user, anonymous_do
     client.force_login(user)
     response = client.get(reverse("document_edit", args=[anonymous_document.pk]))
     assert response.status_code == 403
+    # The styled error page, in French, not a raw line of text.
+    assert "Tu ne peux pas modifier ce document." in response.content.decode()
+    assert "Erreur 403" in response.content.decode()
 
     moderator = User.objects.create_user(
         netid="moderator",

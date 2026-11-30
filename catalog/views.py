@@ -27,7 +27,7 @@ def slug_redirect(view):
         try:
             normalized = normalize_slug(slug)
         except ValueError:
-            raise Http404("This is not a valid course slug.") from None
+            raise Http404("Ce code de cours n'est pas valide.") from None
         if normalized != slug:
             return redirect(request.path.replace(slug, normalized))
         return view(request, slug, *args, **kwargs)
@@ -203,7 +203,7 @@ def legacy_finder_redirect(request: HttpRequest, slugs: str = "") -> HttpRespons
         clean = [part.lower() for part in parts[1:]]
         return redirect(_active_finder_url(clean), permanent=True)
     if parts[0].lower() != "archives":
-        raise Http404("Unknown legacy catalog path.")
+        raise Http404("Cette ancienne adresse du catalogue n'existe pas.")
     if len(parts) == 1:
         return redirect("catalog:archive_index", permanent=True)
     edition_key = parts[1].removeprefix("archives-").lower()
@@ -253,7 +253,7 @@ def _resolve_category_path(root: Category, slug_list: list[str]) -> list[Categor
             parent.children.filter(edition=root.edition, slug__iexact=slug)[:2]
         )
         if len(matches) != 1:
-            raise Http404(f"Invalid category path segment: {slug}")
+            raise Http404(f"La catégorie « {slug} » n'existe pas.")
         parent = matches[0]
         categories.append(parent)
     return categories
