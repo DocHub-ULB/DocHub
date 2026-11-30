@@ -20,7 +20,8 @@
 }
 
 .footer-grid {
-    max-width: 1200px;
+    /* Minus the 32px side padding of .site-footer, so it lines up with .page. */
+    max-width: calc(var(--page-width) - 64px);
     margin: 0 auto;
     display: grid;
     grid-template-columns: 1.2fr 1fr 1fr 1fr;
@@ -37,7 +38,7 @@
         gap: 10px;
     }
 
-    a { color: var(--ink-soft); font-size: 14px; }
+    a { color: var(--ink-soft); font-size: var(--text-md); }
     a:hover { color: var(--ink); }
 
     @media (max-width: 900px) { grid-template-columns: 1fr 1fr; }
@@ -46,7 +47,7 @@
 
 .footer-brand {
     font-family: var(--font-display);
-    font-size: 22px;
+    font-size: var(--text-xl);
     color: var(--ink);
     display: flex;
     align-items: center;
@@ -54,16 +55,16 @@
     margin-bottom: 14px;
 }
 
-.footer-tagline { font-size: 13.5px; color: var(--ink-soft); max-width: 32ch; line-height: 1.5; margin: 0 0 10px; }
-.footer-credit { font-family: var(--font-mono); font-size: 12px; color: var(--ink-faint); }
+.footer-tagline { font-size: var(--text-sm); color: var(--ink-soft); max-width: var(--measure-narrow); line-height: var(--leading-sm); margin: 0 0 10px; }
+.footer-credit { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--ink-faint); }
 .footer-credit svg { vertical-align: -1px; }
 .footer-credit a { color: var(--accent); text-decoration: underline wavy; text-decoration-color: var(--highlight); text-underline-offset: 3px; }
 .footer-sticky-note { transform: rotate(-1.2deg); }
 .footer-sticky-note .eyebrow { margin-bottom: 6px; }
-.footer-sticky-copy { font-size: 14px; line-height: 1.4; }
+.footer-sticky-copy { font-size: var(--text-md); line-height: var(--leading-md); }
 
 .footer-bottom {
-    max-width: 1200px;
+    max-width: calc(var(--page-width) - 64px);
     margin: 40px auto 0;
     border-top: 1px dashed var(--rule);
     padding-top: 20px;
@@ -71,7 +72,7 @@
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 8px;
-    font-size: 12px;
+    font-size: var(--text-xs);
     color: var(--ink-faint);
 
     a { color: var(--ink-faint); }

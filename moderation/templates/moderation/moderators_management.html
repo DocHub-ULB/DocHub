@@ -14,14 +14,7 @@
             <h1><em class="lede">Gestion</em> des modérateur·trices</h1>
         </div>
 
-        <div class="prose is-wide">
-            {% if request.GET.error == 'reason' %}
-                <div class="notice is-danger">
-                    {% include "icons/bi-alert-triangle-fill.html" %}
-                    <div>Veuillez fournir une raison d'au moins 10 caractères pour justifier le refus.</div>
-                </div>
-            {% endif %}
-
+        <div class="prose">
             <p>En tant que modérateur·trice, tu peux toi-même promouvoir de nouveaux·elles modérateur·trices.</p>
             <p>
                 ⚠️ Attention, en promouvant quelqu'un·e, <strong>tu en deviens responsable</strong>.
@@ -95,13 +88,15 @@
                 {% csrf_token %}
                 <div>
                     <label for="netid" class="form-label">NetID de l'étudiant·e</label>
-                    <input type="text" class="form-control netid-field{% if request.GET.error == 'not_found' %} is-invalid{% endif %}"
-                           id="netid" name="netid" placeholder="Ex: blabevue" value="{{ request.GET.netid }}" required>
-                    {% if request.GET.error == 'not_found' %}
-                        <div class="invalid-feedback">Aucun·e étudiant·e avec le netid « {{ request.GET.netid }} » n'a été trouvé·e.</div>
-                    {% endif %}
+                    <input type="text" class="form-control netid-field"
+                           id="netid" name="netid" placeholder="Ex: blabevue" required
+                           value="{{ add_form.netid.value|default:"" }}"
+                           {% if add_form.netid.errors %}aria-invalid="true" aria-describedby="netid-error"{% endif %}>
                 </div>
                 <button type="submit" class="btn btn-primary">Promouvoir</button>
+                {% if add_form.netid.errors %}
+                    <div class="invalid-feedback" id="netid-error">{{ add_form.netid.errors.0 }}</div>
+                {% endif %}
             </form>
         </div>
     </div>

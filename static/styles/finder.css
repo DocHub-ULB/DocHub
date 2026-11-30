@@ -10,14 +10,14 @@
     gap: 12px;
     margin-bottom: var(--grid);
     padding: calc(var(--grid) / 2) var(--grid);
-    font-size: 13px;
+    font-size: var(--text-sm);
     color: var(--ink-soft);
 }
 
 .finder-note svg { flex-shrink: 0; color: var(--ink-faint); }
-.finder-note strong { display: block; font-size: 14px; font-weight: 600; color: var(--ink); }
+.finder-note strong { display: block; font-size: var(--text-md); font-weight: 600; color: var(--ink); }
 /* The body line-height is sized for 15px text and is far too loose at 13px. */
-.finder-note span { line-height: 1.5; }
+.finder-note span { line-height: var(--leading-sm); }
 /*
  * Breadcrumb on the left, and on the right a hand-written note with a drawn
  * arrow that tells you the archives link is at the bottom of the list.
@@ -36,8 +36,8 @@
     gap: 4px;
     margin: -6px 0 calc(var(--grid) / 2);
     font-family: var(--font-hand);
-    font-size: 18px;
-    line-height: 1.15;
+    font-size: var(--text-lg);
+    line-height: var(--leading-lg);
     color: var(--accent);
     transform: rotate(-2deg);
 }
@@ -74,8 +74,8 @@
     align-items: center;
     gap: 8px;
     margin: calc(var(--grid) / 2) calc(var(--grid) / 2) var(--grid);
-    font-size: 20px;
-    line-height: calc(var(--grid) * 2);
+    font-size: var(--text-xl);
+    line-height: var(--leading-xl);
     color: var(--ink);
     overflow-wrap: anywhere;
 }
@@ -89,11 +89,6 @@
     margin: var(--grid) calc(var(--grid) / 2) calc(var(--grid) / 2);
     padding-bottom: calc(var(--grid) / 2);
     border-bottom: 1px solid var(--rule);
-    font-family: var(--font-mono);
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-    color: var(--ink-faint);
 }
 
 .finder-group:first-child { margin-top: calc(var(--grid) / 2); }
@@ -106,14 +101,14 @@
     padding: calc(var(--grid) / 2);
     border-radius: var(--radius-sm);
     color: var(--ink);
-    transition: background 120ms ease;
+    transition: background var(--transition);
 }
 
 .finder-item > a:hover { background: var(--accent-soft); }
 .finder-ico { flex-shrink: 0; display: inline-flex; color: var(--ink-faint); }
 .finder-item > a:hover .finder-ico { color: var(--accent); }
-.finder-name { flex: 1 1 auto; min-width: 0; font-size: 15px; overflow-wrap: anywhere; }
-.finder-code { flex-shrink: 0; font-family: var(--font-mono); font-size: 11px; color: var(--ink-faint); }
+.finder-name { flex: 1 1 auto; min-width: 0; font-size: var(--text-base); overflow-wrap: anywhere; }
+.finder-code { flex-shrink: 0; font-family: var(--font-mono); font-size: var(--text-2xs); color: var(--ink-faint); }
 .finder-item > a:hover .finder-code { color: var(--ink-soft); }
 
 .finder-back { display: none; }
@@ -126,7 +121,7 @@
 .finder-hint { margin-top: calc(var(--grid) / 2); padding-bottom: 28px; border-top: 1px solid var(--rule); }
 .finder-hint > a { align-items: flex-start; }
 .finder-hint .finder-ico { margin-top: 2px; }
-.finder-hint .finder-name { font-size: 13px; line-height: 1.5; color: var(--ink-soft); }
+.finder-hint .finder-name { font-size: var(--text-sm); line-height: var(--leading-sm); color: var(--ink-soft); }
 .finder-hint > a:hover .finder-name { color: var(--ink); }
 
 /* Arrow coming from below the hint and pointing at the loop. */

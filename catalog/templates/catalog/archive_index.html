@@ -26,13 +26,13 @@
                         <li class="finder-item">
                             <a href="{{ archive.url }}">
                                 <span class="finder-ico">
-                                    {% include "icons/chevron-right.html" with width=14 height=14 %}
+                                    {% include "icons/chevron-right.html" %}
                                 </span>
                                 <span class="finder-name">{{ archive.name }}</span>
                             </a>
                         </li>
                     {% empty %}
-                        <li class="finder-item"><span class="finder-name">Aucune archive disponible.</span></li>
+                        <li class="empty-state">Aucune archive pour le moment.</li>
                     {% endfor %}
                 </ul>
             </section>

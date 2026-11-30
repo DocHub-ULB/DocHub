@@ -32,8 +32,52 @@
     --font-mono: "JetBrains Mono", ui-monospace, monospace;
     --font-hand: "Caveat", cursive;
 
+    /*
+     * Type scale: use only these sizes. In rem, so the text follows the font
+     * size the reader chose in the browser; the px value is for 16px, the default.
+     */
+    --text-2xs: 0.6875rem;  /* 11px  eyebrows, table headers, small pills */
+    --text-xs: 0.75rem;     /* 12px  meta lines, help text, captions */
+    --text-sm: 0.8125rem;   /* 13px  breadcrumbs, labels, small buttons, notes */
+    --text-md: 0.875rem;    /* 14px  buttons, inputs, menus, notices, tables */
+    --text-base: 0.9375rem; /* 15px  body text, list titles */
+    --text-lg: 1.125rem;    /* 18px  ledes, small display titles */
+    --text-xl: 1.375rem;    /* 22px  card and column titles, the logo */
+    --text-2xl: 1.75rem;    /* 28px  document titles, big numbers */
+    --text-3xl: 2.125rem;   /* 34px  page titles, section titles */
+    --text-4xl: 2.75rem;    /* 44px  form page and course titles */
+    --text-5xl: 4rem;       /* 64px  the home page hero */
+
+    /*
+     * The line height of each step. A rule that sets a line height uses the
+     * token of its step. Only a single glyph or number in a fixed box may use 1.
+     */
+    --leading-2xs: 1.3;
+    --leading-xs: 1.5;
+    --leading-sm: 1.5;
+    --leading-md: 1.5;
+    --leading-base: calc(var(--grid) * 2);  /* 28px: body text */
+    --leading-lg: 1.5;
+    --leading-xl: calc(var(--grid) * 2);    /* 28px */
+    --leading-2xl: 1.2;
+    --leading-3xl: 1.2;
+    --leading-4xl: 1.2;
+    --leading-5xl: 1.15;
+
     --radius-sm: 4px;
     --radius: 6px;
+    --radius-lg: 10px;
+    --radius-pill: 999px;     /* pills, chips and progress bars */
+
+    /* Hover and state changes. Use another value only with a comment that says why. */
+    --transition: 120ms ease;
+
+    /* The top bar, the pages and the footer share this width, so their left edges line up. */
+    --page-width: 1280px;
+
+    /* Reading widths: a column of text, and a short blurb under a title. */
+    --measure: 40rem;
+    --measure-narrow: 34rem;
 
     /* Spacing unit; this is not a baseline grid. */
     --grid: 14px;
@@ -55,10 +99,10 @@
 [hidden] { display: none !important; }
 body { margin: 0; -webkit-text-size-adjust: 100%; }
 
-:is(h1, h2, h3, h4, h5, h6) { margin: 0 0 0.5rem; font-weight: 500; line-height: 1.2; }
-h1 { font-size: 2.5rem; }
-h2 { font-size: 2rem; }
-h3 { font-size: 1.75rem; }
+:is(h1, h2, h3, h4, h5, h6) { margin: 0 0 0.5rem; font-weight: 500; line-height: var(--leading-3xl); }
+h1 { font-size: var(--text-4xl); }
+h2 { font-size: var(--text-3xl); }
+h3 { font-size: var(--text-2xl); }
 p, ul, ol, dl, pre, figure { margin: 0 0 1rem; }
 ul, ol { padding-left: 2rem; }
 :is(ul, ol) :is(ul, ol) { margin-bottom: 0; }
@@ -80,12 +124,15 @@ button { border-radius: 0; }
 button:not(:disabled), [role="button"] { cursor: pointer; }
 textarea { resize: vertical; }
 fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
-legend { float: left; width: 100%; margin-bottom: 0.5rem; padding: 0; font-size: 1.5rem; line-height: inherit; }
+legend { float: left; width: 100%; margin-bottom: 0.5rem; padding: 0; font-size: var(--text-xl); line-height: inherit; }
 legend + * { clear: left; }
 
 html { scrollbar-gutter: stable; }
 
-body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: calc(var(--grid) * 2); }
+/* One focus ring for every control, shown only to keyboard users. */
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: var(--text-base); line-height: var(--leading-base); }
 
 /* Every heading is display serif; pages only set size and line-height. */
 :is(h1, h2, h3) { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.02em; }
@@ -98,7 +145,7 @@ body { background: var(--bg); color: var(--ink); font-family: var(--font-body); 
 
 .page-content {
     flex: 1;
-    width: min(calc(100% - 24px), 1320px);
+    width: min(calc(100% - 24px), var(--page-width));
     margin: 24px auto 0;
 }
 
@@ -117,12 +164,12 @@ body { background: var(--bg); color: var(--ink); font-family: var(--font-body); 
 
 /* The explicit font-family lets headings (serif by default) be eyebrows too. */
 :is(.eyebrow, .hero-eyebrow) { color: var(--ink-faint); font-family: var(--font-body); text-transform: uppercase; }
-.eyebrow { font-size: 11px; font-weight: 600; letter-spacing: 0.12em; }
-.hero-eyebrow { font-size: 12px; letter-spacing: 0.14em; }
+.eyebrow { font-size: var(--text-2xs); font-weight: 600; letter-spacing: 0.12em; }
+.hero-eyebrow { font-size: var(--text-xs); letter-spacing: 0.14em; }
 
 /* Inner wrapper of <main>; redesigned pages put their content in it. */
 .page {
-    max-width: 1280px;
+    max-width: var(--page-width);
     margin: 0 auto;
     width: 100%;
     padding: calc(var(--grid) / 2) 32px calc(var(--grid) * 8);

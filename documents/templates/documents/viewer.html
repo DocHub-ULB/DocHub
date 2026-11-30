@@ -19,7 +19,7 @@
                     <h1 class="viewer-title">
                         {{ document.name }}
                         {% if document.staff_pick %}
-                            <span class="staff-pick-badge" title="Staff pick">{% include "icons/sparkle.html" %} staff pick</span>
+                            <span class="staff-pick-badge" title="Staff pick">★ staff pick</span>
                         {% endif %}
                     </h1>
                     <div class="viewer-meta">
@@ -36,12 +36,12 @@
                         {% endif %}
                         <span class="sep" aria-hidden="true">·</span>
                         <span title="Vues">
-                            {% include "icons/eye.html" %}
+                            {% include "icons/eye.html" with width=12 height=12 %}
                             {{ document.views|intcomma }}
                         </span>
                         <span class="sep" aria-hidden="true">·</span>
                         <span title="Téléchargements">
-                            {% include "icons/download.html" with width=13 height=13 %}
+                            {% include "icons/download.html" with width=12 height=12 %}
                             {{ document.downloads|intcomma }}
                         </span>
                         {% if document.tags.all %}
@@ -125,7 +125,7 @@
                             <span class="viewer-pager-total" data-pager-target="total">–</span>
                             <button type="button" class="viewer-pager-step" tabindex="-1"
                                     data-action="pager#next" aria-label="Page suivante">
-                                {% include "icons/chevron-right.html" with width=16 height=16 %}
+                                {% include "icons/chevron-right.html" %}
                             </button>
                         </div>
                         <div class="viewer-pinbar-actions">

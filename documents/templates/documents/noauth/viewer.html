@@ -1,7 +1,7 @@
 {% extends "noauth.html" %}
 {% load humanize %}
 
-{% block title %}{{ document.name }} (dans {{ document.course.slug|upper }}) - DocHub{% endblock %}
+{% block title %}{{ document.name }} (dans {{ document.course.slug|upper }}){% endblock %}
 
 {% block opengraph %}
     <meta property="og:title" content="{{ document.name }}" />
@@ -69,10 +69,10 @@ nothing of it is served here. Decorative, hence hidden from screen readers.
                     <span class="teaser-line is-short"></span>
                 </div>
                 <div class="teaser-pager">
-                    {% include "icons/chevron-left.html" with width=14 height=14 %}
+                    {% include "icons/chevron-left.html" %}
                     <span class="teaser-pager-page">1</span>
                     <span>/&nbsp;{{ document.pages|default:"–" }}</span>
-                    {% include "icons/chevron-right.html" with width=14 height=14 %}
+                    {% include "icons/chevron-right.html" %}
                 </div>
             </div>
             <div class="teaser-stage">

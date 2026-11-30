@@ -4,6 +4,7 @@ import uuid
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.contenttypes.models import ContentType
+from django.core.exceptions import PermissionDenied
 from django.db.models import Count, F, Q
 from django.http import Http404, HttpResponse, HttpResponseRedirect
 from django.shortcuts import get_object_or_404, redirect, render
@@ -102,7 +103,7 @@ def document_edit(request, pk):
     doc = get_object_or_404(Document, id=pk)
 
     if not request.user.write_perm(obj=doc):
-        return HttpResponse("You may not edit this document.", status=403)
+        raise PermissionDenied("Tu ne peux pas modifier ce document.")
 
     if request.method == "POST":
         DailyStat.track(Metric.DOCUMENT_EDIT)
@@ -203,11 +204,12 @@ def document_reupload(request, pk):
     document = get_object_or_404(Document, pk=pk)
 
     if not request.user.write_perm(obj=document):
-        return HttpResponse("You may not edit this document.", status=403)
+        raise PermissionDenied("Tu ne peux pas modifier ce document.")
 
     if document.state != Document.DocumentState.DONE:
-        return HttpResponse(
-            "You may not edit this document while it is processing.", status=403
+        raise PermissionDenied(
+            "Tu ne peux pas modifier ce document pendant qu'on le traite. "
+            "Réessaie dans quelques minutes."
         )
 
     if request.method == "POST":

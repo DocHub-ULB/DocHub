@@ -1,4 +1,5 @@
 from django import forms
+from django.contrib.auth import get_user_model
 from django.forms import Textarea
 
 from moderation.models import RepresentativeRequest
@@ -63,3 +64,11 @@ class AddModeratorForm(forms.Form):
             }
         ),
     )
+
+    def clean_netid(self) -> str:
+        netid = self.cleaned_data["netid"]
+        if not get_user_model().objects.filter(netid=netid).exists():
+            raise forms.ValidationError(
+                f"Aucun·e étudiant·e avec le netid « {netid} » n'a été trouvé·e."
+            )
+        return netid

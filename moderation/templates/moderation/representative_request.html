@@ -17,7 +17,7 @@
         <div class="prose">
             {% if rejection_reason %}
                 <div class="notice is-danger">
-                    {% include "icons/bi-alert-triangle-fill.html" %}
+                    {% include "icons/alert-triangle.html" %}
                     <div>
                         <strong class="notice-title">Ta précédente demande a été refusée</strong>
                         <p class="notice-copy">Les admins ont laissé ce message pour toi :</p>
@@ -57,7 +57,7 @@
                 {% endfor %}
                 <div class="form-actions">
                     <button type="submit" class="btn btn-accent">
-                        {% include "icons/bi-unlock-fill.html" %}
+                        {% include "icons/lock-open.html" %}
                         Demander les droits de modération
                     </button>
                 </div>

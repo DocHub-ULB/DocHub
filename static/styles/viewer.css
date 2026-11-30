@@ -22,27 +22,26 @@
     max-width: calc(100% - var(--grid) * 2);
     background: var(--bg-raised);
     border: 1px solid var(--rule);
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     box-shadow: var(--shadow-card);
     transform: translate(-50%, calc(-100% - var(--grid)));
     opacity: 0;
     pointer-events: none;
-    transition: transform 150ms cubic-bezier(0.4, 0, 0.2, 1),
-                opacity 150ms cubic-bezier(0.4, 0, 0.2, 1);
+    transition: transform var(--transition), opacity var(--transition);
 }
 
 .viewer-pinbar.is-visible { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; }
 .viewer-pinbar-inner { display: flex; align-items: center; gap: var(--grid); padding: 6px 6px 6px 20px; }
 
-.viewer-pinbar .btn { border-radius: 999px; }
+.viewer-pinbar .btn { border-radius: var(--radius-pill); }
 
 .viewer-pinbar-title {
     min-width: 0;
     max-width: 340px;
     font-family: var(--font-display);
-    font-size: 16px;
+    font-size: var(--text-base);
     font-weight: 500;
-    line-height: calc(var(--grid) * 2);
+    line-height: var(--leading-base);
     color: var(--ink);
     white-space: nowrap;
     overflow: hidden;
@@ -57,7 +56,7 @@
     gap: 2px;
     flex-shrink: 0;
     font-family: var(--font-display);
-    font-size: 15px;
+    font-size: var(--text-base);
     color: var(--ink-soft);
 }
 
@@ -69,7 +68,7 @@
     height: calc(var(--grid) * 2);
     padding: 0;
     border: none;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     background: transparent;
     color: var(--ink-soft);
     cursor: pointer;
@@ -81,14 +80,14 @@
     width: calc(var(--grid) * 2.5);
     padding: 2px 4px;
     border: 1px solid var(--rule);
-    border-radius: 6px;
+    border-radius: var(--radius);
     background: var(--bg);
     color: var(--ink);
     font: inherit;
     text-align: center;
 }
 
-.viewer-pager-input:focus { outline: none; border-color: var(--accent); }
+.viewer-pager-input:focus { border-color: var(--accent); }
 .viewer-pager-sep { color: var(--ink-faint); }
 
 .page-wrapper {
@@ -98,7 +97,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .viewer-pinbar { transition: opacity 120ms linear; transform: translate(-50%, 0); }
+    .viewer-pinbar { transition: opacity var(--transition); transform: translate(-50%, 0); }
 }
 
 @media (max-width: 640px) {
@@ -114,9 +113,9 @@
     flex-wrap: wrap;
     gap: 6px 10px;
     margin: 0;
-    font-size: 28px;
+    font-size: var(--text-2xl);
     font-weight: 500;
-    line-height: 1.2;
+    line-height: var(--leading-2xl);
     color: var(--ink);
     overflow-wrap: anywhere;
 }
@@ -129,7 +128,7 @@
     flex-wrap: wrap;
     gap: 4px 8px;
     margin-top: 5px;
-    font-size: 12px;
+    font-size: var(--text-xs);
     color: var(--ink-faint);
 }
 
@@ -155,13 +154,13 @@
     background: var(--bg-raised);
     color: var(--ink-soft);
     font-family: var(--font-mono);
-    font-size: 12px;
+    font-size: var(--text-xs);
     font-weight: 500;
     cursor: pointer;
-    transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+    transition: background var(--transition), color var(--transition), border-color var(--transition);
 }
 
-.like-btn svg { transition: transform 150ms cubic-bezier(0.4, 0, 0.2, 1); }
+.like-btn svg { transition: transform var(--transition); }
 .like-btn:hover { background: var(--bg-sunk); }
 .like-btn:hover svg { transform: scale(1.18); }
 
@@ -200,7 +199,7 @@
         }
     }
 
-    &[data-viewer-loaded-value] .loader { opacity: 0; transition: opacity 200ms ease-out; }
+    &[data-viewer-loaded-value] .loader { opacity: 0; transition: opacity var(--transition); }
 }
 
 @keyframes viewer-breathing {
@@ -210,7 +209,7 @@
 
 @media (max-width: 640px) {
     .viewer-bar-actions { width: 100%; }
-    .viewer-title { font-size: 24px; }
+    .viewer-title { font-size: var(--text-xl); }
 }
 
 /* Give the PDF vertical space; only the slim pinbar stays fixed. */

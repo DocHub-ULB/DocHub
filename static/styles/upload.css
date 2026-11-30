@@ -18,7 +18,7 @@
     padding: calc(var(--grid) * 1.5);
 
     h2 {
-        font-size: 26px;
+        font-size: var(--text-2xl);
         margin-bottom: calc(var(--grid) / 2);
     }
 
@@ -33,7 +33,7 @@
 .upload-picker-or {
     align-self: center;
     font-family: var(--font-hand);
-    font-size: 24px;
+    font-size: var(--text-xl);
     color: var(--ink-faint);
 }
 
@@ -68,7 +68,7 @@
 
 .upload-picker-chips .pill {
     padding: 6px 12px;
-    font-size: 13px;
+    font-size: var(--text-sm);
     cursor: pointer;
 }
 
@@ -81,7 +81,7 @@
     margin-top: calc(var(--grid) * 2);
     margin-bottom: 0;
     color: var(--ink-faint);
-    font-size: 14px;
+    font-size: var(--text-md);
 }
 
 .upload-picker-browse a { color: var(--accent); }
@@ -94,8 +94,8 @@
 .upload-aside {
     max-width: 280px;
     margin-top: var(--grid);
-    font-size: 14px;
-    line-height: 1.4;
+    font-size: var(--text-md);
+    line-height: var(--leading-md);
     transform: rotate(-1.5deg);
 
     .eyebrow { margin-bottom: 6px; }
@@ -127,8 +127,8 @@
     text-align: center;
     background: var(--bg-raised);
     border: 2px dashed var(--rule-strong);
-    border-radius: 14px;
-    transition: background 150ms ease, border-color 150ms ease;
+    border-radius: var(--radius-lg);
+    transition: background var(--transition), border-color var(--transition);
 
     /* Invisible, but it still takes the clicks, the drops and the keyboard focus. */
     input[type=file] {
@@ -140,8 +140,8 @@
         cursor: pointer;
     }
 
-    strong { font: 400 22px var(--font-display); color: var(--ink); overflow-wrap: anywhere; }
-    :is(.upload-dropzone-empty, .upload-dropzone-file) > span { color: var(--ink-faint); font-size: 14px; }
+    strong { font: 400 var(--text-xl) var(--font-display); color: var(--ink); overflow-wrap: anywhere; }
+    :is(.upload-dropzone-empty, .upload-dropzone-file) > span { color: var(--ink-faint); font-size: var(--text-md); }
 
     .doodle {
         position: absolute;
@@ -163,7 +163,7 @@
 }
 
 .upload-dropzone:has(input:focus-visible) {
-    outline: 3px solid var(--accent-soft);
+    outline: 2px solid var(--accent);
     outline-offset: 2px;
     border-color: var(--accent);
 }
@@ -207,8 +207,8 @@
 .upload-copyright {
     margin: var(--grid) 0 calc(var(--grid) * 2);
     color: var(--ink-faint);
-    font-size: 13px;
-    line-height: calc(var(--grid) * 1.5);
+    font-size: var(--text-sm);
+    line-height: var(--leading-sm);
 }
 
 /* Bulk upload: one folder per course. The page is wider than the other
@@ -231,7 +231,7 @@
     padding: 0;
     list-style: none;
     color: var(--ink-faint);
-    font-size: 15px;
+    font-size: var(--text-base);
 
     li {
         display: flex;
@@ -264,7 +264,7 @@
     color: var(--ink-soft);
 
     .bulk-step-number { background: var(--accent-soft); color: var(--accent); font-size: 0; }
-    .bulk-step-number::before { content: "✓"; font-size: 15px; }
+    .bulk-step-number::before { content: "✓"; font-size: var(--text-base); }
 }
 
 .bulk-step-number {
@@ -280,7 +280,7 @@
 }
 
 @media (max-width: 640px) {
-    .bulk-steps { font-size: 13px; gap: 8px; }
+    .bulk-steps { font-size: var(--text-sm); gap: 8px; }
     .bulk-steps li { gap: 6px; }
     /* Not enough room for all the labels: show only the current one. */
     .bulk-steps .bulk-step-label { display: none; }
@@ -296,14 +296,14 @@
 }
 
 .bulk-intro { color: var(--ink-soft); }
-.bulk-intro p { margin: 0 0 var(--grid); line-height: 1.5; }
+.bulk-intro p { margin: 0 0 var(--grid); line-height: var(--leading-base); }
 
 /* The example folder, drawn like a file explorer window. */
 .bulk-window {
     margin: var(--grid) 0;
     background: var(--bg-raised);
     border: 1px solid var(--rule-strong);
-    border-radius: 10px;
+    border-radius: var(--radius-lg);
     box-shadow: 0 6px 18px rgb(0 0 0 / 0.06);
     overflow: hidden;
 }
@@ -322,7 +322,7 @@
     margin: 0;
     /* Room for the note above the folder to pick. */
     padding: 40px 12px 8px;
-    font-size: 14px;
+    font-size: var(--text-md);
     color: var(--ink);
 
     &, ul { list-style: none; }
@@ -347,7 +347,7 @@
     position: absolute;
     bottom: calc(45% + 28px);
     left: calc(100% + 30px);
-    font: 19px var(--font-hand);
+    font: var(--text-lg) var(--font-hand);
     color: var(--accent);
     transform: rotate(-2deg);
 }
@@ -356,7 +356,7 @@
 .bulk-tips {
     margin-bottom: calc(var(--grid) * 2);
     color: var(--ink-soft);
-    font-size: 14px;
+    font-size: var(--text-md);
 
     summary {
         display: flex;
@@ -365,26 +365,26 @@
         list-style: none;
         cursor: pointer;
         color: var(--ink);
-        font-size: 15px;
+        font-size: var(--text-base);
         font-weight: 500;
 
-        svg { width: 20px; height: 20px; color: var(--ink-soft); transition: transform 150ms ease; }
+        svg { width: 20px; height: 20px; color: var(--ink-soft); transition: transform var(--transition); }
     }
     summary::-webkit-details-marker { display: none; }
     summary:hover svg { color: var(--accent); }
     &[open] summary svg { transform: rotate(90deg); }
 
-    h3 { margin: var(--grid) 0 0; color: var(--ink); font: 500 15px var(--font-body); }
-    > .form-text { font-size: 14px; }
+    h3 { margin: var(--grid) 0 0; color: var(--ink); font: 500 var(--text-base) var(--font-body); }
+    > .form-text { font-size: var(--text-md); }
     ul { margin: 0; padding-left: 20px; }
-    li { margin: 4px 0; line-height: 1.5; }
+    li { margin: 4px 0; line-height: var(--leading-md); }
     /* A background shows where a file name starts and ends, even with spaces in it. */
     code {
         padding: 1px 5px;
-        border-radius: 4px;
+        border-radius: var(--radius-sm);
         background: var(--bg-sunk);
         color: var(--ink);
-        font: 13px var(--font-mono);
+        font: var(--text-sm) var(--font-mono);
         box-decoration-break: clone;
         -webkit-box-decoration-break: clone;
     }
@@ -422,7 +422,7 @@
         padding: 4px 16px 4px 0;
         border-bottom: 1px solid var(--rule-strong);
         color: var(--ink-faint);
-        font-size: 11px;
+        font-size: var(--text-2xs);
         font-weight: 600;
         letter-spacing: 0.12em;
         text-align: left;
@@ -441,14 +441,14 @@
 .bulk-pick { max-width: 560px; margin: 0 auto calc(var(--grid) * 2); }
 
 /* Same look as the copyright line under it. */
-.bulk-pick .form-text { margin-top: var(--grid); font-size: 13px; line-height: calc(var(--grid) * 1.5); }
+.bulk-pick .form-text { margin-top: var(--grid); font-size: var(--text-sm); line-height: var(--leading-sm); }
 
 .bulk-back {
     display: inline-flex;
     align-items: center;
     gap: 4px;
     color: var(--ink-soft);
-    font-size: 13px;
+    font-size: var(--text-sm);
 
     svg { width: 16px; height: 16px; }
 }
@@ -475,15 +475,15 @@
         align-items: center;
         gap: 8px;
         margin: 0;
-        font: 400 22px var(--font-display);
+        font: 400 var(--text-xl) var(--font-display);
 
         svg { width: 18px; height: 18px; color: var(--ink-faint); }
     }
     p { margin: 0; }
-    .form-text { line-height: 1.5; }
+    .form-text { line-height: var(--leading-xs); }
 }
 
-.bulk-box-intro { color: var(--ink-soft); font-size: 14px; line-height: 1.45; }
+.bulk-box-intro { color: var(--ink-soft); font-size: var(--text-md); line-height: var(--leading-md); }
 
 .bulk-lists {
     display: flex;
@@ -533,7 +533,7 @@
     align-self: stretch;
     justify-content: center;
     padding-block: 12px;
-    font-size: 16px;
+    font-size: var(--text-base);
 }
 
 /* The browsers draw <progress> each in their own way: we draw it ourselves. */
@@ -542,14 +542,15 @@
     width: 100%;
     height: 8px;
     border: none;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     background: var(--bg-sunk);
     color: var(--accent);
     overflow: hidden;
 
-    &::-webkit-progress-bar { background: var(--bg-sunk); border-radius: 999px; }
-    &::-webkit-progress-value { background: var(--accent); border-radius: 999px; transition: width 200ms ease; }
-    &::-moz-progress-bar { background: var(--accent); border-radius: 999px; }
+    &::-webkit-progress-bar { background: var(--bg-sunk); border-radius: var(--radius-pill); }
+    /* Slower than --transition, so the bar moves smoothly between two progress events. */
+    &::-webkit-progress-value { background: var(--accent); border-radius: var(--radius-pill); transition: width 200ms ease; }
+    &::-moz-progress-bar { background: var(--accent); border-radius: var(--radius-pill); }
 }
 
 /* Step 4, when all is sent: the quiet green of a done onboarding step. */
@@ -571,19 +572,19 @@
     height: 40px;
     color: #fff;
     background: var(--positive);
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
 
     svg { width: 24px; height: 24px; }
 }
 
-.bulk-done-text { color: var(--ink-soft); font-size: 14px; line-height: 1.5; }
+.bulk-done-text { color: var(--ink-soft); font-size: var(--text-md); line-height: var(--leading-md); }
 
 .bulk-summary-folder {
     display: flex;
     align-items: center;
     gap: 8px;
     color: var(--ink-soft);
-    font-size: 14px;
+    font-size: var(--text-md);
     overflow-wrap: anywhere;
 
     svg { flex-shrink: 0; width: 16px; height: 16px; }
@@ -591,7 +592,7 @@
 
 .bulk-pick-notice { margin-bottom: calc(var(--grid) * 2); }
 
-.bulk-send-hint { color: var(--ink-soft); font-size: 13px; line-height: 1.4; }
+.bulk-send-hint { color: var(--ink-soft); font-size: var(--text-sm); line-height: var(--leading-sm); }
 
 .bulk-notes {
     display: flex;
@@ -600,8 +601,8 @@
     margin: 0;
     padding: 0;
     list-style: none;
-    font-size: 14px;
-    line-height: 1.45;
+    font-size: var(--text-md);
+    line-height: var(--leading-md);
 
     li {
         display: flex;
@@ -617,8 +618,8 @@
     align-items: flex-start;
     gap: 8px;
     color: var(--ink-soft);
-    font-size: 14px;
-    line-height: 1.45;
+    font-size: var(--text-md);
+    line-height: var(--leading-md);
 
     svg { flex-shrink: 0; width: 16px; height: 16px; margin-top: 2px; }
 }
@@ -650,7 +651,7 @@
     summary::before {
         content: "▸";
         color: var(--ink-faint);
-        transition: transform 150ms ease;
+        transition: transform var(--transition);
     }
     &[open] summary::before { transform: rotate(90deg); }
 }
@@ -660,14 +661,14 @@
 .bulk-folder-meta {
     margin-left: auto;
     color: var(--ink-faint);
-    font-size: 13px;
+    font-size: var(--text-sm);
 }
 
 .bulk-files {
     list-style: none;
     margin: 0;
     padding: 0 12px 8px 34px;
-    font-size: 14px;
+    font-size: var(--text-md);
 }
 
 .bulk-file {
@@ -678,16 +679,16 @@
     padding: 6px 0;
     border-top: 1px solid var(--rule);
 
-    .bulk-file-original { color: var(--ink-faint); font-size: 13px; overflow-wrap: anywhere; }
+    .bulk-file-original { color: var(--ink-faint); font-size: var(--text-sm); overflow-wrap: anywhere; }
     .bulk-file-arrow { color: var(--ink-faint); }
     .bulk-file-title { font-weight: 500; overflow-wrap: anywhere; }
     .bulk-file-tags { display: flex; gap: 4px; }
-    .bulk-file-tags .pill { font-size: 10px; }
+    .bulk-file-tags .pill { font-size: var(--text-2xs); }
 }
 
 @media (max-width: 900px) {
     .bulk-start { grid-template-columns: minmax(0, 1fr); }
-    .bulk-window-note { left: calc(100% + 26px); font-size: 16px; }
+    .bulk-window-note { left: calc(100% + 26px); }
 
     /* The original name on its own line, then "→ title #tag". */
     .bulk-file-original { flex-basis: 100%; }

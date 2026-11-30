@@ -20,7 +20,7 @@
     small { color: var(--ink-soft); }
 }
 
-.stats-section-title { margin: 1.5rem 0 1rem; font-size: 1.5rem; }
+.stats-section-title { margin: 1.5rem 0 1rem; font-size: var(--text-xl); }
 
 /* One chart per row on phones, two on tablets, three on wide screens. */
 .stats-grid {
@@ -35,5 +35,5 @@
 .stats-card {
     padding: 1rem;
 
-    h3 { color: var(--ink-soft); font-size: 1rem; }
+    h3 { color: var(--ink-soft); font-size: var(--text-base); }
 }

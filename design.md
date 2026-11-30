@@ -54,7 +54,7 @@ Colours are plain hex on purpose — no build step, readable by newcomers.
   /* Type — four families, each quarantined to a job. */
   --font-display: "Instrument Serif", "Times New Roman", serif; /* headings; italic = emphasis words only */
   --font-body:    "DM Sans", -apple-system, sans-serif;         /* 15px / 28px */
-  --font-mono:    "JetBrains Mono", ui-monospace, monospace;    /* eyebrows, course codes, meta */
+  --font-mono:    "JetBrains Mono", ui-monospace, monospace;    /* course codes, meta */
   --font-hand:    "Caveat", cursive;                            /* taglines + doodle labels ONLY */
 
   /* Rhythm & shape. --grid is a 14px spacing/line-height unit, NOT a baseline
@@ -67,10 +67,13 @@ Colours are plain hex on purpose — no build step, readable by newcomers.
 ```
 
 ## Type roles
-- Hero h1 · Instrument Serif · 64px / 1.15 · wt 400 · `-0.02em` · name gets a yellow marker-stroke (gradient behind text, not a box)
-- Section titles · Instrument Serif · ~32px · wt 400
-- List/doc titles · Instrument Serif · 15–16px · wt 500
-- Eyebrow / meta · JetBrains Mono · 11–13px · uppercase · `0.1–0.16em` · `--ink-faint`
+- Sizes · only the eleven `--text-*` steps of the type scale in `foundation.css` (11, 12, 13, 14, 15, 18, 22, 28, 34, 44 and 64px). They are in rem, so text follows the reader's browser setting. A size between two steps takes the nearer one.
+- Line heights · each step has a `--leading-*` token next to it. A rule that sets a line height uses the token of its step: 1.5 for small text, 28px for body text and 22px titles, 1.2 for display titles, 1.15 for the hero. Only a single glyph or number in a fixed box uses 1.
+- Hero h1 · Instrument Serif · `--text-5xl` (64px) / `--leading-5xl` (1.15) · wt 400 · `-0.02em` · name gets a yellow marker-stroke (gradient behind text, not a box)
+- Page and section titles · Instrument Serif · `--text-3xl` (34px) · wt 400
+- List/doc titles · Instrument Serif · `--text-base` (15px) · wt 500
+- Eyebrow · the `.eyebrow` class · DM Sans · `--text-2xs` (11px) · wt 600 · uppercase · `0.12em` · `--ink-faint`
+- Meta (course codes, counts) · JetBrains Mono · `--text-2xs` to `--text-sm` (11–13px)
 - Headings are always roman. Italic survives only as emphasis inside a heading or as body emphasis.
 
 ## Components
@@ -78,6 +81,7 @@ Colours are plain hex on purpose — no build step, readable by newcomers.
 - Footer · Ft3 index columns + one Ft5 statement column (tilted yellow sticky-note CTA), with account utilities (admin and sign-out) in the bottom rail.
 - Cards / list rows · `--bg-raised` or `--bg`, opaque, `--radius`, `--shadow-card`, `--rule` hairlines.
 - Votes · up/down arrows, `--positive` / `--negative` on cast.
+- Icons · three sizes. 12px next to the counts in a meta row (likes, views, downloads), 16px next to other text or in a button, 20px at the start of a notice or alone. Each file in `www/templates/icons/` holds its usual size; pass `width` and `height` only to get another one.
 
 ## CTA voice
 - Primary · `--accent` fill · `--accent-ink` text · `--radius` · hover darkens 10%

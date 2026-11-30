@@ -5,33 +5,31 @@
 
     h1 {
         margin: 0 0 var(--grid);
-        font-size: 34px;
-        line-height: calc(var(--grid) * 3);
+        font-size: var(--text-3xl);
+        line-height: var(--leading-3xl);
     }
 
     p {
-        max-width: 60ch;
+        max-width: var(--measure);
         margin: 0;
         color: var(--ink-faint);
-        font-size: 14px;
+        font-size: var(--text-md);
     }
 
     .page-head-name { margin-bottom: 2px; }
-    .page-head-note { font-size: 12px; }
+    .page-head-note { font-size: var(--text-xs); }
 }
 
 .prose {
-    max-width: 640px;
-
-    &.is-wide { max-width: 720px; }
+    max-width: var(--measure);
 
     h2 {
         margin: calc(var(--grid) * 2) 0 var(--grid);
-        font-size: 21px;
-        line-height: calc(var(--grid) * 2);
+        font-size: var(--text-xl);
+        line-height: var(--leading-xl);
     }
 
-    h3 { margin: var(--grid) 0 calc(var(--grid) / 2); color: var(--ink); font: 500 15px var(--font-body); }
+    h3 { margin: var(--grid) 0 calc(var(--grid) / 2); color: var(--ink); font: 500 var(--text-base) var(--font-body); }
 
     p { margin: 0 0 var(--grid); color: var(--ink-soft); }
     ul { margin: 0 0 var(--grid); padding-left: 20px; color: var(--ink-soft); }
@@ -43,13 +41,13 @@
 .mod-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 14px;
+    font-size: var(--text-md);
 
     th {
         padding: var(--grid) 14px;
         color: var(--ink-faint);
         border-bottom: 1px solid var(--rule-strong);
-        font-size: 11px;
+        font-size: var(--text-2xs);
         font-weight: 600;
         letter-spacing: 0.12em;
         text-align: left;
@@ -69,7 +67,7 @@
 
     .mod-table-date {
         color: var(--ink-faint);
-        font: 12px var(--font-mono);
+        font: var(--text-xs) var(--font-mono);
         white-space: nowrap;
     }
 
@@ -77,8 +75,8 @@
     td.empty-state { padding: calc(var(--grid) * 3) 14px; }
 }
 
-.mod-log-details { margin-top: 4px; color: var(--ink-faint); font-size: 12px; font-style: italic; }
-.mod-log-change { color: var(--ink-faint); font-size: 13px; }
+.mod-log-details { margin-top: 4px; color: var(--ink-faint); font-size: var(--text-xs); font-style: italic; }
+.mod-log-change { color: var(--ink-faint); font-size: var(--text-sm); }
 .mod-log-old { text-decoration: line-through; }
 
 .mod-pagination {
@@ -88,7 +86,7 @@
     gap: 16px;
     margin-top: calc(var(--grid) * 2);
     color: var(--ink-faint);
-    font-size: 13px;
+    font-size: var(--text-sm);
 }
 
 .profile-head {
@@ -126,7 +124,10 @@
     display: flex;
     flex-wrap: wrap;
     align-items: flex-end;
-    gap: 12px;
+    gap: 4px 12px;
+
+    /* The error takes its own line, so the button stays next to the field. */
+    .invalid-feedback { flex-basis: 100%; }
 }
 
 .netid-field { width: 260px; }
@@ -136,7 +137,7 @@
     grid-template-columns: max-content 1fr;
     gap: var(--grid) 16px;
     margin: var(--grid) 0;
-    font-size: 13px;
+    font-size: var(--text-sm);
 
     dt { color: var(--ink-faint); }
     dd { margin: 0; color: var(--ink); }
@@ -169,5 +170,5 @@
 
     .netid { color: var(--accent); font-family: var(--font-mono); font-weight: 600; }
     .name { color: var(--ink-soft); }
-    .stats { color: var(--ink-faint); font-size: 12px; }
+    .stats { color: var(--ink-faint); font-size: var(--text-xs); }
 }

@@ -1,39 +1,41 @@
 {% extends "base.html" %}
 
-{% block title %}Stats - DocHub{% endblock %}
+{% block title %}Stats{% endblock %}
 
 {% block content %}
-    <div class="stats-head">
-        <h1>Stats</h1>
-        <form method="get" class="stats-range">
-            <label for="range" class="form-label">Période :</label>
-            <select id="range" name="range" class="form-select" onchange="this.form.submit()">
-                {% for option in range_options %}
-                    <option value="{{ option.key }}" {% if option.key == range_key %}selected{% endif %}>{{ option.label }}</option>
-                {% endfor %}
-            </select>
-            <small>
-                Du {{ start|date:"d/m/Y" }} au {{ end|date:"d/m/Y" }}
-            </small>
-            <noscript><button type="submit" class="btn btn-sm btn-primary">Appliquer</button></noscript>
-        </form>
-    </div>
-
-    {% for section, charts in sections.items %}
-        <h2 class="stats-section-title">{{ section }}</h2>
-        <div class="stats-grid">
-            {% for chart in charts %}
-                <div class="card stats-card">
-                    <h3>{{ chart.title }}</h3>
-                    <canvas data-controller="chart"
-                            data-stats-key="{{ chart.key }}"
-                            data-chart-label-value="{{ chart.title }}"
-                            data-chart-labels-id-value="chart-labels"
-                            data-chart-data-value="{{ chart.data_json }}"></canvas>
-                </div>
-            {% endfor %}
+    <div class="page">
+        <div class="stats-head">
+            <h1>Stats</h1>
+            <form method="get" class="stats-range">
+                <label for="range" class="form-label">Période :</label>
+                <select id="range" name="range" class="form-select" onchange="this.form.submit()">
+                    {% for option in range_options %}
+                        <option value="{{ option.key }}" {% if option.key == range_key %}selected{% endif %}>{{ option.label }}</option>
+                    {% endfor %}
+                </select>
+                <small>
+                    Du {{ start|date:"d/m/Y" }} au {{ end|date:"d/m/Y" }}
+                </small>
+                <noscript><button type="submit" class="btn btn-sm btn-primary">Appliquer</button></noscript>
+            </form>
         </div>
-    {% endfor %}
 
-    {{ labels|json_script:"chart-labels" }}
+        {% for section, charts in sections.items %}
+            <h2 class="stats-section-title">{{ section }}</h2>
+            <div class="stats-grid">
+                {% for chart in charts %}
+                    <div class="card stats-card">
+                        <h3>{{ chart.title }}</h3>
+                        <canvas data-controller="chart"
+                                data-stats-key="{{ chart.key }}"
+                                data-chart-label-value="{{ chart.title }}"
+                                data-chart-labels-id-value="chart-labels"
+                                data-chart-data-value="{{ chart.data_json }}"></canvas>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endfor %}
+
+        {{ labels|json_script:"chart-labels" }}
+    </div>
 {% endblock content %}

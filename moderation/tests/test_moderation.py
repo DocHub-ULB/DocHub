@@ -1,4 +1,5 @@
 import pytest
+from django.contrib.messages import get_messages
 from django.urls import reverse
 
 from catalog.models import Course
@@ -320,9 +321,11 @@ def test_reject_requires_reason(client, moderator, regular_user):
         reverse("process_representative_request", args=[req.id]),
         {"action": "reject", "rejection_reason": "short"},
     )
-    # Should redirect with error param since reason is too short
+    # The reason is too short: back to the page, with an error message
     assert resp.status_code == 302
-    assert "error=reason" in resp.url
+    assert resp.url == reverse("manage_moderators")
+    [message] = get_messages(resp.wsgi_request)
+    assert message.level_tag == "error"
     req.refresh_from_db()
     assert not req.processed
 
@@ -389,3 +392,13 @@ def test_moderation_profile_allows_former_moderator_with_logs(
     resp = client.get(reverse("moderation_profile", args=[regular_user.netid]))
     assert resp.status_code == 200
     assert b"student" in resp.content
+
+
+def test_add_unknown_netid_shows_an_error(client, moderator):
+    login(client, moderator)
+    resp = client.post(reverse("moderator_add"), {"netid": "nobody"})
+    # The page comes back with the error under the field, not as a message
+    assert resp.status_code == 422
+    assert 'aria-invalid="true"' in resp.content.decode()
+    assert "« nobody »" in resp.content.decode()
+    assert not list(get_messages(resp.wsgi_request))

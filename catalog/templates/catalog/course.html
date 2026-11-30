@@ -185,7 +185,7 @@
                         <a class="btn btn-sm" title="Télécharger"
                            href="{% if document.pdf and document.pdf.name %}{% url 'document_pdf' document.pk %}{% else %}{% url 'document_original' document.pk %}{% endif %}"
                            data-turbo="false">
-                            {% include "icons/download.html" with width=15 height=15 %}
+                            {% include "icons/download.html" %}
                         </a>
                     </div>
                 </li>

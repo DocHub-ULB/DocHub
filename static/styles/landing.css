@@ -21,15 +21,15 @@
     margin-bottom: calc(var(--grid) * 5);
 }
 
-.landing-hero-head .hero-eyebrow { margin: 0; max-width: 22rem; line-height: 1.4; }
-.btn-lg { min-height: calc(var(--grid) * 3.5); padding: 0 22px; font-size: 15px; }
+.landing-hero-head .hero-eyebrow { margin: 0; max-width: 22rem; line-height: var(--leading-xs); }
+.btn-lg { min-height: calc(var(--grid) * 3.5); padding: 0 22px; font-size: var(--text-base); }
 .landing-hero { position: relative; padding: calc(var(--grid) * 4) 0 calc(var(--grid) * 3); }
 
-.landing-hero-copy { max-width: 40rem; }
+.landing-hero-copy { max-width: var(--measure); }
 
 /* Logged-out utility pages reuse the hero's copy width without its photo. */
 .landing-copy {
-    max-width: 40rem;
+    max-width: var(--measure);
     padding-top: calc(var(--grid) * 4);
 }
 
@@ -74,12 +74,12 @@
     gap: 4px;
     flex-shrink: 0;
     font-family: var(--font-display);
-    font-size: 14px;
+    font-size: var(--text-md);
     color: var(--ink-soft);
 }
 
 .teaser-pager svg { color: var(--ink-faint); }
-.teaser-pager-page { padding: 1px 7px; background: var(--bg); border: 1px solid var(--rule); border-radius: 6px; }
+.teaser-pager-page { padding: 1px 7px; background: var(--bg); border: 1px solid var(--rule); border-radius: var(--radius); }
 
 /* Both mock-ups run past the bottom of the frame, the way the real ones do. */
 .teaser-stage, .teaser-list {
@@ -146,10 +146,10 @@
     width: 16px;
     height: 7px;
     background: var(--rule-strong);
-    border-radius: 3px;
+    border-radius: var(--radius-sm);
 }
 
-.teaser-line { height: 8px; border-radius: 999px; background: var(--rule); }
+.teaser-line { height: 8px; border-radius: var(--radius-pill); background: var(--rule); }
 .teaser-line.is-head { width: 46%; height: 13px; background: var(--rule-strong); }
 .teaser-line.is-short { width: 58%; }
 
@@ -166,16 +166,16 @@
 }
 
 .landing-hero h1 {
-    font-size: clamp(38px, 6vw, 62px);
-    line-height: 1.08;
+    font-size: clamp(var(--text-3xl), 6vw, var(--text-5xl));
+    line-height: var(--leading-5xl);
     margin: var(--grid) 0;
     overflow-wrap: anywhere;
     min-width: 0;
 }
 
-:is(.landing-hero, .landing-copy) .subhead { font-size: 18px; line-height: 1.5; color: var(--ink-soft); max-width: 34rem; margin: 0 0 calc(var(--grid) * 1.5); }
+:is(.landing-hero, .landing-copy) .subhead { font-size: var(--text-lg); line-height: var(--leading-lg); color: var(--ink-soft); max-width: var(--measure-narrow); margin: 0 0 calc(var(--grid) * 1.5); }
 .landing-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; }
-.landing-fineprint { margin: var(--grid) 0 0; font-size: 13px; line-height: 1.5; color: var(--ink-faint); }
+.landing-fineprint { margin: var(--grid) 0 0; font-size: var(--text-sm); line-height: var(--leading-sm); color: var(--ink-faint); }
 .landing-fineprint a { color: var(--ink-soft); text-decoration: underline; text-underline-offset: 2px; }
 
 /*
@@ -186,8 +186,8 @@
 .noauth-preview { margin-bottom: calc(var(--grid) * 2); }
 /* Says out loud what kind of page is behind the wall: a course, a document. */
 .noauth-kind { display: flex; flex-wrap: wrap; gap: 6px; }
-.noauth-preview h1 { margin: 0 0 calc(var(--grid) * 1.5); font-size: clamp(34px, 5.5vw, 52px); line-height: 1.1; overflow-wrap: anywhere; }
-.noauth-preview p { margin: 0 0 var(--grid); line-height: 1.5; color: var(--ink-soft); }
+.noauth-preview h1 { margin: 0 0 calc(var(--grid) * 1.5); font-size: clamp(var(--text-3xl), 5.5vw, var(--text-4xl)); line-height: var(--leading-4xl); overflow-wrap: anywhere; }
+.noauth-preview p { margin: 0 0 var(--grid); line-height: var(--leading-base); color: var(--ink-soft); }
 .noauth-preview strong { color: var(--ink); font-weight: 600; }
 .noauth-preview > :last-child { margin-bottom: 0; }
 
@@ -200,19 +200,19 @@
 
 /* The number (dd) renders above its label (dt). */
 .landing-stat { display: flex; flex-direction: column-reverse; }
-.landing-stat dd { margin: 0; font-family: var(--font-display); font-size: 30px; line-height: 1; color: var(--ink); }
+.landing-stat dd { margin: 0; font-family: var(--font-display); font-size: var(--text-2xl); line-height: 1; color: var(--ink); }
 
 .landing-stat dt {
     margin-top: 3px;
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: var(--text-2xs);
     font-weight: 400;
     text-transform: uppercase;
     letter-spacing: 0.12em;
     color: var(--ink-faint);
 }
 
-.landing-foot { max-width: 1280px; margin: 0 auto; padding: calc(var(--grid) * 2) 32px calc(var(--grid) * 3); font-size: 12px; color: var(--ink-faint); }
+.landing-foot { max-width: var(--page-width); margin: 0 auto; padding: calc(var(--grid) * 2) 32px calc(var(--grid) * 3); font-size: var(--text-xs); color: var(--ink-faint); }
 .landing-foot a { color: var(--ink-soft); text-decoration: underline; text-underline-offset: 2px; }
 .landing-foot p { margin: 0; }
 .landing-foot p + p { margin-top: 4px; }
