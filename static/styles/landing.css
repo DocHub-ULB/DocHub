@@ -79,7 +79,7 @@
 }
 
 .teaser-pager svg { color: var(--ink-faint); }
-.teaser-pager-page { padding: 1px 7px; background: var(--bg); border: 1px solid var(--rule); border-radius: 6px; }
+.teaser-pager-page { padding: 1px 7px; background: var(--bg); border: 1px solid var(--rule); border-radius: var(--radius); }
 
 /* Both mock-ups run past the bottom of the frame, the way the real ones do. */
 .teaser-stage, .teaser-list {
@@ -146,10 +146,10 @@
     width: 16px;
     height: 7px;
     background: var(--rule-strong);
-    border-radius: 3px;
+    border-radius: var(--radius-sm);
 }
 
-.teaser-line { height: 8px; border-radius: 999px; background: var(--rule); }
+.teaser-line { height: 8px; border-radius: var(--radius-pill); background: var(--rule); }
 .teaser-line.is-head { width: 46%; height: 13px; background: var(--rule-strong); }
 .teaser-line.is-short { width: 58%; }
 

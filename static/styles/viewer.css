@@ -22,7 +22,7 @@
     max-width: calc(100% - var(--grid) * 2);
     background: var(--bg-raised);
     border: 1px solid var(--rule);
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     box-shadow: var(--shadow-card);
     transform: translate(-50%, calc(-100% - var(--grid)));
     opacity: 0;
@@ -34,7 +34,7 @@
 .viewer-pinbar.is-visible { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; }
 .viewer-pinbar-inner { display: flex; align-items: center; gap: var(--grid); padding: 6px 6px 6px 20px; }
 
-.viewer-pinbar .btn { border-radius: 999px; }
+.viewer-pinbar .btn { border-radius: var(--radius-pill); }
 
 .viewer-pinbar-title {
     min-width: 0;
@@ -69,7 +69,7 @@
     height: calc(var(--grid) * 2);
     padding: 0;
     border: none;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     background: transparent;
     color: var(--ink-soft);
     cursor: pointer;
@@ -81,7 +81,7 @@
     width: calc(var(--grid) * 2.5);
     padding: 2px 4px;
     border: 1px solid var(--rule);
-    border-radius: 6px;
+    border-radius: var(--radius);
     background: var(--bg);
     color: var(--ink);
     font: inherit;

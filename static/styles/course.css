@@ -93,7 +93,7 @@
             color: var(--ink-soft);
             background: var(--bg-raised);
             border: 1px solid var(--rule);
-            border-radius: 999px;
+            border-radius: var(--radius-pill);
             font-size: 13px;
             font-weight: 500;
             cursor: pointer;
@@ -182,7 +182,7 @@
         padding: 1px 4px;
         color: #fff;
         background: rgba(43, 35, 26, 0.65);
-        border-radius: 3px;
+        border-radius: var(--radius-sm);
         font: 9px var(--font-mono);
         pointer-events: none;
     }

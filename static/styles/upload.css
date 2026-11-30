@@ -127,7 +127,7 @@
     text-align: center;
     background: var(--bg-raised);
     border: 2px dashed var(--rule-strong);
-    border-radius: 14px;
+    border-radius: var(--radius-lg);
     transition: background 150ms ease, border-color 150ms ease;
 
     /* Invisible, but it still takes the clicks, the drops and the keyboard focus. */
@@ -303,7 +303,7 @@
     margin: var(--grid) 0;
     background: var(--bg-raised);
     border: 1px solid var(--rule-strong);
-    border-radius: 10px;
+    border-radius: var(--radius-lg);
     box-shadow: 0 6px 18px rgb(0 0 0 / 0.06);
     overflow: hidden;
 }
@@ -381,7 +381,7 @@
     /* A background shows where a file name starts and ends, even with spaces in it. */
     code {
         padding: 1px 5px;
-        border-radius: 4px;
+        border-radius: var(--radius-sm);
         background: var(--bg-sunk);
         color: var(--ink);
         font: 13px var(--font-mono);
@@ -542,14 +542,14 @@
     width: 100%;
     height: 8px;
     border: none;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     background: var(--bg-sunk);
     color: var(--accent);
     overflow: hidden;
 
-    &::-webkit-progress-bar { background: var(--bg-sunk); border-radius: 999px; }
-    &::-webkit-progress-value { background: var(--accent); border-radius: 999px; transition: width 200ms ease; }
-    &::-moz-progress-bar { background: var(--accent); border-radius: 999px; }
+    &::-webkit-progress-bar { background: var(--bg-sunk); border-radius: var(--radius-pill); }
+    &::-webkit-progress-value { background: var(--accent); border-radius: var(--radius-pill); transition: width 200ms ease; }
+    &::-moz-progress-bar { background: var(--accent); border-radius: var(--radius-pill); }
 }
 
 /* Step 4, when all is sent: the quiet green of a done onboarding step. */
@@ -571,7 +571,7 @@
     height: 40px;
     color: #fff;
     background: var(--positive);
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
 
     svg { width: 24px; height: 24px; }
 }

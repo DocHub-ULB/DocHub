@@ -34,6 +34,8 @@
 
     --radius-sm: 4px;
     --radius: 6px;
+    --radius-lg: 10px;
+    --radius-pill: 999px;     /* pills, chips and progress bars */
 
     /* The top bar, the pages and the footer share this width, so their left edges line up. */
     --page-width: 1280px;
