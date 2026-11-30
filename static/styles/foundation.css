@@ -37,6 +37,9 @@
     --radius-lg: 10px;
     --radius-pill: 999px;     /* pills, chips and progress bars */
 
+    /* Hover and state changes. Use another value only with a comment that says why. */
+    --transition: 120ms ease;
+
     /* The top bar, the pages and the footer share this width, so their left edges line up. */
     --page-width: 1280px;
 

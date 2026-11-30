@@ -17,7 +17,7 @@
     vertical-align: middle;
     cursor: pointer;
     user-select: none;
-    transition: background 120ms ease;
+    transition: background var(--transition);
     white-space: nowrap;
 }
 
@@ -222,7 +222,7 @@
     border: 1px solid var(--rule);
     border-radius: var(--radius-sm);
     cursor: pointer;
-    transition: background 120ms ease, border-color 120ms ease;
+    transition: background var(--transition), border-color var(--transition);
 
     + :is(.report-option, .form-option) { margin-top: 4px; }
     &:hover { background: var(--bg-sunk); }

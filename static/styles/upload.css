@@ -128,7 +128,7 @@
     background: var(--bg-raised);
     border: 2px dashed var(--rule-strong);
     border-radius: var(--radius-lg);
-    transition: background 150ms ease, border-color 150ms ease;
+    transition: background var(--transition), border-color var(--transition);
 
     /* Invisible, but it still takes the clicks, the drops and the keyboard focus. */
     input[type=file] {
@@ -368,7 +368,7 @@
         font-size: 15px;
         font-weight: 500;
 
-        svg { width: 20px; height: 20px; color: var(--ink-soft); transition: transform 150ms ease; }
+        svg { width: 20px; height: 20px; color: var(--ink-soft); transition: transform var(--transition); }
     }
     summary::-webkit-details-marker { display: none; }
     summary:hover svg { color: var(--accent); }
@@ -548,6 +548,7 @@
     overflow: hidden;
 
     &::-webkit-progress-bar { background: var(--bg-sunk); border-radius: var(--radius-pill); }
+    /* Slower than --transition, so the bar moves smoothly between two progress events. */
     &::-webkit-progress-value { background: var(--accent); border-radius: var(--radius-pill); transition: width 200ms ease; }
     &::-moz-progress-bar { background: var(--accent); border-radius: var(--radius-pill); }
 }
@@ -650,7 +651,7 @@
     summary::before {
         content: "▸";
         color: var(--ink-faint);
-        transition: transform 150ms ease;
+        transition: transform var(--transition);
     }
     &[open] summary::before { transform: rotate(90deg); }
 }

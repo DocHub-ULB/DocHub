@@ -43,7 +43,7 @@
     mask: url("../images/logo.svg") no-repeat center / contain;
     transform-origin: 20% 65%;
     transform: rotate(-16deg);
-    transition: transform 0.1s ease-out;
+    transition: transform var(--transition);
 }
 
 .logo:hover .logo-mark {
