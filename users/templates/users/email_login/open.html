@@ -1,0 +1,22 @@
+{% extends "base_public.html" %}
+
+{% block analytics %}{% endblock %}
+
+{% block title %}Connexion — DocHub{% endblock %}
+
+{% block content %}
+    <div class="login-card">
+        <h1>Vérification du <em>lien</em>…</h1>
+        <p>Si cette page reste ouverte, utilise le code à 6 chiffres dans l'onglet où tu as demandé l'email.</p>
+        <form id="preview" method="post" action="{% url 'email_login_link' %}">
+            {% csrf_token %}
+            <input type="hidden" name="token">
+        </form>
+        <script>
+            const preview = document.getElementById("preview");
+            preview.elements.token.value = window.location.hash.slice(1);
+            history.replaceState(null, "", window.location.pathname);
+            preview.submit();
+        </script>
+    </div>
+{% endblock content %}

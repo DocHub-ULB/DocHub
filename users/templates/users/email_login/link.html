@@ -1,5 +1,7 @@
 {% extends "base_public.html" %}
 
+{% block analytics %}{% endblock %}
+
 {% block title %}Connexion — DocHub{% endblock %}
 
 {% block content %}
@@ -14,6 +16,8 @@
 
         <form method="post" action="">
             {% csrf_token %}
+            <input type="hidden" name="token" value="{{ token }}">
+            <input type="hidden" name="confirm" value="yes">
             <button type="submit" class="btn btn-accent btn-lg" autofocus>
                 {% include "icons/log-in.html" %}
                 Me connecter

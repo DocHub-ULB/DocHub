@@ -239,8 +239,13 @@ else:
         sentry_sdk.init(
             dsn=SENTRY_DSN,
             traces_sample_rate=1.0,
-            # Do not send who the user is (id, email, IP) or their cookies.
-            data_collection={"user_info": False, "cookies": {"mode": "off"}},
+            # Login secrets can appear in POST bodies and worker/view locals.
+            data_collection={
+                "user_info": False,
+                "cookies": {"mode": "off"},
+                "http_bodies": [],
+                "stack_frame_variables": False,
+            },
         )
 
     SESSION_ENGINE = "django.contrib.sessions.backends.cached_db"

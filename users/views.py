@@ -9,7 +9,9 @@ from django.shortcuts import redirect
 from django.template.response import TemplateResponse
 from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
-from django.views.decorators.http import require_POST
+from django.views.decorators.cache import never_cache
+from django.views.decorators.debug import sensitive_post_parameters, sensitive_variables
+from django.views.decorators.http import require_http_methods, require_POST
 from kombu.exceptions import OperationalError
 from requests.exceptions import ConnectionError, SSLError
 
@@ -271,24 +273,35 @@ def email_login_code_view(request):
     )
 
 
-@only_without_cas
-def email_login_link_view(request, token):
-    # Email clients (like Outlook) open the links in emails to check them.
-    # So opening the link only shows a button, and the button logs in.
-    if request.method == "POST":
-        login_code = email_login.use_token(token)
-    else:
-        login_code = email_login.find_by_token(token)
+@never_cache
+@sensitive_post_parameters("token")
+@sensitive_variables("token")
+@require_http_methods(["GET", "HEAD", "POST"])
+def email_login_link_view(request):
+    if settings.CAS_ENABLED:
+        # An explicit fragment prevents browsers carrying the secret to CAS.
+        return HttpResponseRedirect(reverse("login") + "#cas")
+    if request.method != "POST":
+        return TemplateResponse(request, "users/email_login/open.html")
 
+    # Mail scanners may run JavaScript. Only the explicit confirmation
+    # consumes the token, never the automatic preview.
+    token = request.POST.get("token", "")
+    confirm = request.POST.get("confirm") == "yes"
+    login_code = (
+        email_login.use_token(token) if confirm else email_login.find_by_token(token)
+    )
     if login_code is None:
         return TemplateResponse(
             request, "users/email_login/expired.html", {}, status=410
         )
-    if request.method == "POST":
+    if confirm:
         return _finish_email_login(request, login_code)
 
     return TemplateResponse(
-        request, "users/email_login/link.html", {"email": login_code.email}
+        request,
+        "users/email_login/link.html",
+        {"email": login_code.email, "token": token},
     )
 
 

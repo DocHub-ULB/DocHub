@@ -33,7 +33,7 @@ urlpatterns = [
         "login/email/code/", users.views.email_login_code_view, name="email_login_code"
     ),
     path(
-        "login/email/link/<str:token>/",
+        "login/email/link/",
         users.views.email_login_link_view,
         name="email_login_link",
     ),

@@ -36,7 +36,7 @@ def _ask_for_email(client, email="gaston.lagaffe@ulb.be", next_url=""):
     assert message.to == [email]
     assert message.from_email == "DocHub <contact@dochub.be>"
     code = re.search(r"\b(\d{6})\b", message.subject).group(1)
-    link = re.search(r"http://testserver(/login/email/link/\S+/)", message.body)
+    link = re.search(r"http://testserver(/login/email/link/#[\w-]{43})", message.body)
     return code, link.group(1)
 
 
@@ -129,11 +129,11 @@ def test_email_login_does_not_work_when_cas_is_on(client, settings, mailoutbox):
     pages = [
         client.post(reverse("email_login"), {"email": "gaston.lagaffe@ulb.be"}),
         client.post(reverse("email_login_code"), {"code": code}),
-        client.get(link),
-        client.post(link),
         client.get(reverse("email_login_name")),
     ]
 
+    for response in [client.get(link), _confirm_link(client, link)]:
+        assert response.url == reverse("login") + "#cas"
     assert [page.url for page in pages] == [reverse("login")] * len(pages)
     assert "_auth_user_id" not in client.session
     assert len(mailoutbox) == 1  # only the one sent while CAS was off
@@ -313,12 +313,28 @@ def test_code_page_without_a_request_goes_back(client):
     assert response.url == reverse("index")
 
 
-def test_opening_the_link_does_not_use_it(client):
-    """Outlook opens links to check them: that must not use the link."""
-    _, link = _ask_for_email(client)
+def _confirm_link(client, link):
+    path, token = link.split("#")
+    return client.post(path, {"token": token, "confirm": "yes"})
 
-    assert client.get(link).status_code == 200
-    assert client.get(link).status_code == 200
+
+def test_opening_the_link_does_not_use_it(client):
+    _, link = _ask_for_email(client)
+    path, token = link.split("#")
+    assert path == reverse("email_login_link")
+    landing = client.get(link)
+    assert token not in landing.content.decode()
+    assert token not in landing.wsgi_request.get_full_path()
+    for response in [
+        landing,
+        client.post(path, {"token": token}),
+        client.post(path, {"token": token}),
+    ]:
+        assert response.status_code == 200
+        assert "no-store" in response["Cache-Control"]
+        assert response["Referrer-Policy"] == "same-origin"
+        assert "plausible" not in response.content.decode()
+    assert "gaston.lagaffe@ulb.be" in response.content.decode()
     assert "_auth_user_id" not in client.session
     assert not LoginCode.objects.get().used
 
@@ -327,19 +343,19 @@ def test_link_logs_in_in_another_browser(client):
     _, link = _ask_for_email(client, next_url="/catalog/")
     phone = Client()
 
-    response = phone.post(link)
+    response = _confirm_link(phone, link)
 
     assert response.status_code == 302
     assert response.url.startswith(reverse("email_login_name"))
     assert "_auth_user_id" in phone.session
 
     # The link works only once, and the code with it
-    assert Client().post(link).status_code == 410
+    assert _confirm_link(Client(), link).status_code == 410
 
 
 def test_code_stops_working_when_the_link_is_used(client):
     code, link = _ask_for_email(client)
-    Client().post(link)
+    _confirm_link(Client(), link)
 
     response = client.post(reverse("email_login_code"), {"code": code})
 
@@ -348,7 +364,7 @@ def test_code_stops_working_when_the_link_is_used(client):
 
 
 def test_unknown_link(client):
-    response = client.get(reverse("email_login_link", args=["nope"]))
+    response = client.post(reverse("email_login_link"), {"token": "nope"})
     assert response.status_code == 410
 
 
@@ -410,7 +426,7 @@ def test_old_codes_are_deleted(client):
 
 def test_database_has_no_code_or_token(client):
     code, link = _ask_for_email(client)
-    token = link.rstrip("/").rsplit("/", 1)[1]
+    token = link.split("#")[1]
     login_code = LoginCode.objects.get()
     assert code not in login_code.code_hash
     assert token not in login_code.token_hash
@@ -521,3 +537,43 @@ def test_pending_delivery_does_not_consume_attempts(client, monkeypatch, mailout
     assert LoginCode.objects.get().attempts == 0
     LoginCode.objects.update(created=timezone.now() - timedelta(minutes=16))
     assert "Recevoir un nouveau code" in client.get(response.url).content.decode()
+
+
+@pytest.mark.playwright
+@pytest.mark.django_db(transaction=True)
+def test_browser_previews_fragment_then_confirms(
+    browser, browser_settings, live_server, client, settings
+):
+    settings.BASE_URL = live_server.url
+    client.post(reverse("email_login"), {"email": "alice@ulb.be"})
+    link = next(
+        line
+        for line in mail.outbox[-1].body.splitlines()
+        if line.startswith(live_server.url)
+    )
+    token = link.split("#")[1]
+    page = browser.new_page()
+    requests = []
+    page.on(
+        "request",
+        lambda request: requests.append(
+            (request.url, request.headers.get("referer", ""))
+        ),
+    )
+    page.route("https://**/*", lambda route: route.abort())
+    try:
+        page.goto(link)
+        button = page.get_by_role("button", name="Me connecter")
+        button.wait_for(timeout=5000)
+        assert page.url == live_server.url + reverse("email_login_link")
+        assert "alice@ulb.be" in page.locator("body").inner_text()
+        assert not LoginCode.objects.get().used
+        assert all("plausible" not in url for url, _ in requests)
+        button.click()
+        page.wait_for_url("**/login/email/name/**", timeout=5000)
+        assert LoginCode.objects.get().used
+        assert all(
+            token not in url and token not in referrer for url, referrer in requests
+        )
+    finally:
+        page.close()

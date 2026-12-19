@@ -181,7 +181,9 @@ def deliver_login_email(pk: int) -> None:
         return
     email = LoginCode.objects.get(pk=pk).email
     link = furl(settings.BASE_URL)
-    link.path = reverse("email_login_link", args=[token])
+    link.path = reverse("email_login_link")
+    # Fragments stay in the browser, out of proxy and application access logs.
+    link.fragment = token
     context = {"code": code, "link": link.url, "validity_minutes": 15}
     try:
         sent = send_mail(
