@@ -206,6 +206,29 @@ def test_code_logs_in_a_new_user(client):
     assert user.last_name == "Lagaffe-Prunelle"
 
 
+def test_name_changes_close_24_hours_after_creation(client, monkeypatch):
+    user = User.objects.create_user(
+        netid="glagaff", email="gaston.lagaffe@ulb.be", first_name="Gaston"
+    )
+    client.force_login(user)
+    url = reverse("email_login_name")
+    cutoff = user.created + timedelta(hours=24)
+    monkeypatch.setattr(timezone, "now", lambda: cutoff - timedelta(seconds=1))
+    assert client.get(url).status_code == 200
+    assert (
+        client.post(url, {"first_name": "Gaston", "last_name": "Lagaffe"}).status_code
+        == 302
+    )
+
+    # Saving a correction or leaving the form open cannot extend the window.
+    monkeypatch.setattr(timezone, "now", lambda: cutoff)
+    assert client.get(url).status_code == 403
+    response = client.post(url, {"first_name": "Another", "last_name": "Student"})
+    assert response.status_code == 403
+    user.refresh_from_db()
+    assert user.name == "Gaston Lagaffe"
+
+
 def test_code_can_have_spaces(client):
     code, _ = _ask_for_email(client)
 

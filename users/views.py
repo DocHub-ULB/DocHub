@@ -1,13 +1,16 @@
 import logging
+from datetime import timedelta
 from functools import wraps
 
 from django.conf import settings
 from django.contrib.auth import authenticate, login
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
 from django.http import HttpResponseRedirect
 from django.shortcuts import redirect
 from django.template.response import TemplateResponse
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters, sensitive_variables
@@ -319,7 +322,10 @@ def _finish_email_login(request, login_code: LoginCode):
 @only_without_cas
 @login_required
 def email_login_name_view(request):
-    """Ask a new user for their name: without CAS, we only guessed it."""
+    """Allow name corrections during the first 24 hours after account creation."""
+    if timezone.now() >= request.user.created + timedelta(hours=24):
+        raise PermissionDenied
+
     next_url = _safe_next_url(
         request, request.POST.get("next") or request.GET.get("next")
     )
