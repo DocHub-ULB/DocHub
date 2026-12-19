@@ -1,0 +1,26 @@
+{% comment %}
+The email login card beside the hero of the logged-out home page, when CAS is
+off (users/email_login.py). Pass `next` for the page to open after the login.
+{% endcomment %}
+<aside class="landing-login-card" aria-labelledby="landing-login-title">
+    <h2 id="landing-login-title"><em>Connecte</em>-toi</h2>
+
+    <form method="post" action="{% url 'email_login' %}">
+        {% csrf_token %}
+        <label for="landing-login-email" class="form-label">Ton adresse ULB</label>
+        <input type="email" name="email" id="landing-login-email" class="form-control"
+               placeholder="prenom.nom@ulb.be" autocomplete="email" required>
+        <input type="hidden" name="next" value="{{ next|default:'' }}">
+        <button type="submit" class="btn btn-accent btn-lg" id="login_link">
+            Se connecter avec l'email
+        </button>
+    </form>
+
+    <p class="landing-login-note">
+        {% include "icons/sparkles.html" %}
+        <span>
+            On t'envoie un lien magique et un code sur ton adresse ULB&nbsp;:
+            pas de compte à créer, ni de mot de passe à retenir.
+        </span>
+    </p>
+</aside>

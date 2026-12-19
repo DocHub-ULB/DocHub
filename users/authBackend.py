@@ -6,6 +6,7 @@ from django.conf import settings
 from django.urls import reverse
 from furl import furl
 
+from users.email_login import find_user_by_email
 from users.models import CasFailure, User
 
 logger = logging.getLogger(__name__)
@@ -42,13 +43,17 @@ class UlbCasBackend:
         user_dict = self._parse_response(resp.text)
 
         # Get or create a user from the parsed user_dict
-        # Prefer matching by netid (primary CAS identifier), fall back to email
+        # Prefer matching by netid (primary CAS identifier), fall back to email.
+        # The email fallback also finds the users that the email login created
+        # (users/email_login.py), in both ULB domains: the netid below then
+        # replaces their placeholder netid.
         try:
             user = User.objects.get(netid=user_dict["netid"])
         except User.DoesNotExist:
-            try:
-                user = User.objects.get(email=user_dict["email"])
-            except User.DoesNotExist:
+            found = find_user_by_email(user_dict["email"])
+            if found is not None:
+                user = found
+            else:
                 user = User.objects.create_user(
                     netid=user_dict["netid"],
                     email=user_dict["email"],

@@ -1,5 +1,4 @@
 {% extends "base_public.html" %}
-{% load login_url %}
 
 {% comment %}
 Login wall shown to a visitor who followed a link to a course or a document.
@@ -18,12 +17,7 @@ the same call to action as the logged-out home page.
         {% block wall_line %}Connecte-toi pour ouvrir cette page.{% endblock %}
     </p>
 
-    <div class="landing-cta">
-        <a class="btn btn-accent btn-lg" href="{% login_url request.get_full_path %}">
-            {% include "icons/log-in.html" %}
-            Connexion avec ton compte ULB
-        </a>
-    </div>
+    {% include "_login_cta.html" with next=request.get_full_path %}
 
     {% comment %}
     A visitor who has never seen DocHub is being asked for university

@@ -1,0 +1,17 @@
+{% extends "base_public.html" %}
+
+{% block title %}Lien expiré — DocHub{% endblock %}
+
+{% block content %}
+    <div class="login-card">
+        <h1>Ce lien <em>ne marche plus</em></h1>
+        <p>
+            Un lien de connexion ne marche qu'une fois, et pendant 15 minutes.
+            Pas de souci, demande-en un nouveau&nbsp;!
+        </p>
+
+        <p class="login-card-action">
+            <a class="btn btn-accent btn-lg" href="{% url 'index' %}">Se reconnecter</a>
+        </p>
+    </div>
+{% endblock content %}

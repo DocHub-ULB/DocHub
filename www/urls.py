@@ -26,7 +26,20 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("syslogin", LoginView.as_view(template_name="syslogin.html"), name="syslogin"),
     path("login", users.views.login_view, name="login"),
+    path("login/cas", users.views.cas_login_view, name="cas_login"),
     path("auth-ulb", users.views.auth_ulb, name="auth-ulb"),
+    path("login/email/", users.views.email_login_view, name="email_login"),
+    path(
+        "login/email/code/", users.views.email_login_code_view, name="email_login_code"
+    ),
+    path(
+        "login/email/link/<str:token>/",
+        users.views.email_login_link_view,
+        name="email_login_link",
+    ),
+    path(
+        "login/email/name/", users.views.email_login_name_view, name="email_login_name"
+    ),
     path("logout", LogoutView.as_view(next_page="/"), name="logout"),
     path("rgpd", TemplateView.as_view(template_name="rgpd.html"), name="rgpd"),
     path(

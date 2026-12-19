@@ -1,4 +1,4 @@
-{% load humanize login_url static %}
+{% load humanize static %}
 <!doctype html>
 <html lang="fr">
 
@@ -27,8 +27,9 @@
     <body class="landing-page">
         <main class="page">
             <section class="landing-hero">
+                {# Outside the copy, so the login card (when CAS is off) lines up with the title. #}
+                {% include "_landing_head.html" %}
                 <div class="landing-hero-copy">
-                    {% include "_landing_head.html" %}
                     <h1>Les <em class="lede">notes</em> et <em class="lede">examens</em> de tes cours à l'ULB, partagés entre étudiant·es</h1>
                     <p class="subhead">
                         Les notes, résumés et anciens examens que les étudiant·es de l'ULB partagent pour
@@ -50,21 +51,24 @@
                         </div>
                     </dl>
 
-                    <div class="landing-cta">
-                        <a class="btn btn-accent btn-lg" href="{% login_url %}" id="login_link">
-                            {% include "icons/log-in.html" %}
-                            Connexion avec ton compte ULB
-                        </a>
-                    </div>
+                    {% if CAS_ENABLED %}
+                        {% include "_login_cta.html" %}
+                    {% endif %}
 
                     <p class="landing-fineprint">
-                        {% include "_login_trust.html" %}
+                        {% if CAS_ENABLED %}
+                            {% include "_login_trust.html" %}
+                        {% endif %}
                         C'est gratuit et sans pub.
                         {% if debug %}
                             <br>Dev&nbsp;: tu peux aussi <a href="{% url 'syslogin' %}">syslogin</a>.
                         {% endif %}
                     </p>
                 </div>
+
+                {% if not CAS_ENABLED %}
+                    {% include "_login_card.html" %}
+                {% endif %}
             </section>
         </main>
 

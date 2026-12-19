@@ -1,0 +1,27 @@
+{% extends "base_public.html" %}
+
+{% block title %}Connexion — DocHub{% endblock %}
+
+{% block content %}
+    {% comment %}
+    Email clients open the links in emails to check them. If opening the link
+    logged in, that check would use the link before the student clicks it.
+    So the link shows this page, and only the button uses the link.
+    {% endcomment %}
+    <div class="login-card">
+        <h1><em>Bienvenue</em>&nbsp;!</h1>
+        <p>Plus qu'un clic pour te connecter en tant que <strong>{{ email }}</strong>.</p>
+
+        <form method="post" action="">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-accent btn-lg" autofocus>
+                {% include "icons/log-in.html" %}
+                Me connecter
+            </button>
+        </form>
+
+        <p class="login-card-help">
+            Ce n'est pas ton adresse&nbsp;? <a href="{% url 'index' %}">Connecte-toi avec la tienne</a>.
+        </p>
+    </div>
+{% endblock content %}

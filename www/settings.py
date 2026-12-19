@@ -82,6 +82,7 @@ TEMPLATES = [
                 "django.template.context_processors.tz",
                 "django.contrib.messages.context_processors.messages",
                 "www.context_processors.version",
+                "www.context_processors.login_method",
             ],
         },
     },
@@ -119,6 +120,34 @@ AUTHENTICATION_BACKENDS = [
     "users.authBackend.UlbCasBackend",
     "django.contrib.auth.backends.ModelBackend",
 ]
+
+# Log in with ULB's CAS (auth.ulb.be). When CAS is down, set CAS_ENABLED=False:
+# the login button then sends a link and a code to the student's ULB address
+# (users/email_login.py).
+CAS_ENABLED = env.bool("CAS_ENABLED", default=True)
+
+# Outgoing email. In production, set EMAIL_HOST, and if needed EMAIL_PORT,
+# EMAIL_USERNAME, EMAIL_PASSWORD and EMAIL_USE_TLS / EMAIL_USE_SSL.
+# Without EMAIL_HOST, Django prints the emails in the console.
+if env("EMAIL_HOST", default=None):
+    MAILERS = {
+        "default": {
+            "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
+            "OPTIONS": {
+                "host": env("EMAIL_HOST"),
+                "port": env.int("EMAIL_PORT", default=587),
+                "username": env("EMAIL_USERNAME", default=""),
+                "password": env("EMAIL_PASSWORD", default=""),
+                "use_tls": env.bool("EMAIL_USE_TLS", default=True),
+                "use_ssl": env.bool("EMAIL_USE_SSL", default=False),
+                # We send the login emails during the request: do not wait long.
+                "timeout": 10,
+            },
+        }
+    }
+else:
+    MAILERS = {"default": {"BACKEND": "django.core.mail.backends.console.EmailBackend"}}
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="DocHub <contact@dochub.be>")
 
 # Internationalization
 # https://docs.djangoproject.com/en/6.0/topics/i18n/

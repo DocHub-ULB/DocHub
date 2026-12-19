@@ -1,0 +1,15 @@
+{% autoescape off %}Salut !
+
+Pour te connecter à DocHub, clique sur ce lien :
+
+{{ link }}
+
+Ou tape ce code dans la page de connexion : {{ code }}
+
+Le lien et le code marchent une seule fois, pendant {{ validity_minutes }} minutes.
+
+Ce n'est pas toi qui as demandé cet email ? Pas de souci, tu peux l'ignorer :
+personne ne peut se connecter sans le lien ou le code.
+
+À bientôt sur DocHub !
+{% endautoescape %}

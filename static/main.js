@@ -359,6 +359,25 @@ class Disclosure extends Controller {
     }
 }
 
+// Sends the login code form as soon as the 6th digit is typed, pasted or
+// filled in by the browser (users/templates/users/email_login/code.html).
+class LoginCode extends Controller {
+    static targets = ["input"];
+
+    check() {
+        // The student changes the wrong code: it is not wrong anymore.
+        this.inputTarget.removeAttribute("aria-invalid");
+
+        const digits = this.inputTarget.value.replace(/\D/g, "").slice(0, 6);
+        if (digits !== this.inputTarget.value) this.inputTarget.value = digits;
+
+        if (digits.length === 6 && !this.sent) {
+            this.sent = true;  // Only once, even if the browser fires two events.
+            this.element.requestSubmit();
+        }
+    }
+}
+
 class Chart extends Controller {
     static values = {
         data: Array,
@@ -566,5 +585,6 @@ application.register('modal', Modal);
 application.register('modal-trigger', ModalTrigger);
 application.register('chart', Chart);
 application.register('disclosure', Disclosure);
+application.register('login-code', LoginCode);
 
 application.debug = true;

@@ -134,6 +134,26 @@ def test_email_fallback_updates_netid(fake_base_url):
 
 
 @responses.activate
+def test_cas_takes_over_a_user_from_the_email_login(fake_base_url):
+    """A user created by the email login gets their real netid at the first CAS
+    login, even if CAS gives their address in the other ULB domain."""
+    User.objects.create_user(
+        netid="email:gaston.lagaffe@ulb.be",
+        email="gaston.lagaffe@ulb.be",
+        first_name="Gaston",
+        last_name="Lagaffe",
+    )
+
+    _mock_cas_response("glagaff", "gaston.lagaffe@ulb.ac.be")
+    user = UlbCasBackend().authenticate(None, ticket=TICKET)
+
+    assert User.objects.count() == 1
+    assert user.netid == "glagaff"
+    assert not user.has_placeholder_netid
+    assert user.email == "gaston.lagaffe@ulb.ac.be"
+
+
+@responses.activate
 def test_no_match_creates_user(fake_base_url):
     """When neither netid nor email match, create a new user."""
     _mock_cas_response("mleblanc", "modeste.leblanc@ulb.be", "Modeste", "Leblanc")

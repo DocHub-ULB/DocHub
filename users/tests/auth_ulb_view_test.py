@@ -38,7 +38,7 @@ def test_recoverable_reject_redirects_to_login(client, fake_base_url, fixture, c
     response = client.get(reverse("auth-ulb"), {"ticket": "ST-x"})
 
     assert response.status_code == 302
-    assert response.url == reverse("login")
+    assert response.url == reverse("cas_login")
     assert response.cookies["cas_autoretry"].value == "1"
 
     failure = CasFailure.objects.get()

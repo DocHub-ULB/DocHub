@@ -1,0 +1,60 @@
+{% extends "base_public.html" %}
+
+{% load static %}
+
+{% block title %}Regarde tes emails — DocHub{% endblock %}
+
+{% block head %}
+    {# For the login-code controller. The public pages do not load main.js. #}
+    <script type="module" src="{% static "main.js" %}" defer></script>
+{% endblock head %}
+
+{% block content %}
+    <div class="login-card">
+        {% if code_is_dead %}
+            <h1>Ce code <em>ne marche plus</em></h1>
+            <div class="notice is-danger login-card-notice" role="alert">
+                {% include "icons/alert-triangle.html" %}
+                <div>
+                    Le code a expiré, ou il y a eu trop d'essais.
+                    Pas de souci, demande un nouvel email&nbsp;!
+                </div>
+            </div>
+            <p class="login-card-action">
+                <a class="btn btn-accent btn-lg" href="{% url 'index' %}">Recevoir un nouveau code</a>
+            </p>
+        {% else %}
+            <h1><em>Regarde</em> tes emails</h1>
+            <p>
+                On vient d'envoyer un code à <strong>{{ email }}</strong>.
+                Tape-le ici, ou clique sur le lien dans l'email.
+            </p>
+
+            <form method="post" action="{% url 'email_login_code' %}" data-controller="login-code">
+                {% csrf_token %}
+
+                {% for error in form.code.errors %}
+                    <div class="notice is-danger login-card-notice" role="alert" id="code-error">
+                        {% include "icons/alert-triangle.html" %}
+                        <div>{{ error }}</div>
+                    </div>
+                {% endfor %}
+
+                <label for="{{ form.code.id_for_label }}" class="form-label">{{ form.code.label }}</label>
+                {% comment %}
+                autocomplete="one-time-code" lets the browser fill in the code: Safari
+                takes it from Apple Mail, and phones offer it above the keyboard.
+                With an error, Django adds aria-invalid, which colors the field.
+                {% endcomment %}
+                {{ form.code }}
+
+                <button type="submit" class="btn btn-accent btn-lg">Me connecter</button>
+            </form>
+
+            <p class="login-card-help">
+                Tu n'as rien reçu après quelques minutes&nbsp;? Regarde dans tes spams,
+                ou <a href="{% url 'index' %}">réessaie</a>.
+            </p>
+        {% endif %}
+    </div>
+{% endblock content %}
