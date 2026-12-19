@@ -1,15 +1,19 @@
 import re
+from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 from smtplib import SMTPException
+from threading import Barrier
 
 import pytest
 from django.core import mail
+from django.db import connection
 from django.test import Client
 from django.urls import reverse
 from django.utils import timezone
+from kombu.exceptions import OperationalError
 
 from catalog.models import Course
-from users import email_login
+from users import email_login, tasks
 from users.models import LoginCode, User
 
 pytestmark = pytest.mark.django_db
@@ -351,12 +355,18 @@ def test_unknown_link(client):
 def test_too_many_emails_for_one_address(client, mailoutbox):
     for _ in range(email_login.MAX_EMAILS_PER_ADDRESS_PER_HOUR):
         _ask_for_email(client)
+        LoginCode.objects.update(created=timezone.now() - timedelta(minutes=2))
 
-    response = client.post(reverse("email_login"), {"email": "gaston.lagaffe@ulb.be"})
+    response = client.post(
+        reverse("email_login"), {"email": "Gaston.Lagaffe+tag@ULB.BE"}
+    )
 
     assert response.status_code == 200
     assert "plusieurs emails" in response.content.decode()
     assert len(mailoutbox) == email_login.MAX_EMAILS_PER_ADDRESS_PER_HOUR
+
+    # The same local part in the other domain can belong to someone else.
+    _ask_for_email(client, "gaston.lagaffe@ulb.ac.be")
 
 
 def test_smtp_error_is_shown_kindly(client, monkeypatch, mailoutbox):
@@ -366,10 +376,11 @@ def test_smtp_error_is_shown_kindly(client, monkeypatch, mailoutbox):
     monkeypatch.setattr(email_login, "send_mail", broken_send_mail)
     response = client.post(reverse("email_login"), {"email": "gaston.lagaffe@ulb.be"})
 
-    assert response.status_code == 200
-    assert "pas de ta faute" in response.content.decode()
-    # A failed email does not count in the limits
-    assert not LoginCode.objects.exists()
+    assert "pas de ta faute" in client.get(response.url).content.decode()
+    assert LoginCode.objects.get().delivery_failed
+    assert not mailoutbox
+    with pytest.raises(email_login.ResendTooSoon):
+        email_login.reserve_login_email("Gaston.Lagaffe+tag@ulb.be", "other")
 
 
 @pytest.mark.parametrize(
@@ -403,3 +414,110 @@ def test_database_has_no_code_or_token(client):
     login_code = LoginCode.objects.get()
     assert code not in login_code.code_hash
     assert token not in login_code.token_hash
+
+
+def test_resend_delay_ignores_case_tags_and_source(client, mailoutbox):
+    code, _ = _ask_for_email(client)
+    response = Client(REMOTE_ADDR="192.0.2.1").post(
+        reverse("email_login"), {"email": "Gaston.Lagaffe+tag@ulb.be"}
+    )
+    assert "une minute" in response.content.decode()
+    assert len(mailoutbox) == 1
+    client.post(reverse("email_login_code"), {"code": code})
+    assert "_auth_user_id" in client.session
+
+
+def test_source_trust_boundary(rf):
+    def source(peer, forwarded=""):
+        return email_login.source_hash(
+            rf.get("/", REMOTE_ADDR=peer, HTTP_X_FORWARDED_FOR=forwarded)
+        )
+
+    direct = source("192.0.2.1")
+    assert source("192.0.2.1", "192.0.2.2") == direct
+    assert source("", "192.0.2.1") == direct
+    assert source("", "192.0.2.2") != direct
+    assert source("", "192.0.2.1, 192.0.2.2") == source("", "invalid")
+    assert source("::ffff:192.0.2.1") == direct
+    assert source("2001:db8::1") == source("2001:db8::2")
+    assert source("2001:db8::1") != source("2001:db8:0:1::1")
+
+
+def test_ip_and_global_windows(monkeypatch):
+    monkeypatch.setattr(email_login, "MAX_EMAILS_PER_IP_PER_MINUTE", 1)
+    monkeypatch.setattr(email_login, "MAX_EMAILS_PER_IP_PER_HOUR", 2)
+    monkeypatch.setattr(email_login, "MAX_EMAILS_PER_HOUR", 3)
+    reserve = email_login.reserve_login_email
+    reserve("one@ulb.be", "a")
+    with pytest.raises(email_login.TooManyEmails):
+        reserve("two@ulb.be", "a")
+    LoginCode.objects.update(created=timezone.now() - timedelta(minutes=2))
+    reserve("two@ulb.be", "a")
+    LoginCode.objects.update(created=timezone.now() - timedelta(minutes=2))
+    with pytest.raises(email_login.TooManyEmails):
+        reserve("three@ulb.be", "a")
+    reserve("three@ulb.be", "b")
+    with pytest.raises(email_login.TooManyEmails):
+        reserve("four@ulb.be", "c")
+    LoginCode.objects.update(created=timezone.now() - timedelta(hours=1))
+    reserve("four@ulb.be", "a")
+
+
+def test_broker_failure_counts(client, monkeypatch):
+    def offline(**kwargs):
+        raise OperationalError("offline")
+
+    monkeypatch.setattr(tasks.send_login_email, "apply_async", offline)
+    response = client.post(reverse("email_login"), {"email": "one@ulb.be"})
+    assert "Envoi" in client.get(response.url).content.decode()
+    assert LoginCode.objects.get().delivery_failed
+
+
+def test_worker_claims_once_and_skips_stale_jobs(mailoutbox):
+    job = email_login.reserve_login_email("one@ulb.be", "a")
+    assert not email_login.use_code(job, "000000")
+    tasks.send_login_email(job.pk)
+    tasks.send_login_email(job.pk)
+    stale = email_login.reserve_login_email("two@ulb.be", "a")
+    LoginCode.objects.update(created=timezone.now() - timedelta(minutes=16))
+    tasks.send_login_email(stale.pk)
+    assert len(mailoutbox) == 1
+
+
+@pytest.mark.postgresql
+@pytest.mark.django_db(transaction=True)
+def test_concurrent_reservations_cannot_exceed_global_limit(monkeypatch):
+    if connection.vendor != "postgresql":
+        pytest.skip("Requires PostgreSQL advisory locks")
+    monkeypatch.setattr(email_login, "MAX_EMAILS_PER_HOUR", 1)
+    barrier = Barrier(4)
+
+    def reserve(i):
+        try:
+            barrier.wait(timeout=5)
+            email_login.reserve_login_email(f"user{i}@ulb.be", str(i))
+        except email_login.TooManyEmails:
+            return False
+        finally:
+            connection.close()
+        return True
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        assert sum(pool.map(reserve, range(4))) == 1
+    assert LoginCode.objects.count() == 1
+
+
+def test_pending_delivery_does_not_consume_attempts(client, monkeypatch, mailoutbox):
+    queued = []
+    monkeypatch.setattr(
+        tasks.send_login_email, "apply_async", lambda **kw: queued.append(kw)
+    )
+    response = client.post(reverse("email_login"), {"email": "one@ulb.be"})
+    job = LoginCode.objects.get()
+    assert queued[0]["args"] == [job.pk]
+    assert not mailoutbox
+    pending = client.post(response.url, {"code": "123456"})
+    assert "en cours" in pending.content.decode()
+    assert LoginCode.objects.get().attempts == 0
+    LoginCode.objects.update(created=timezone.now() - timedelta(minutes=16))
+    assert "Recevoir un nouveau code" in client.get(response.url).content.decode()

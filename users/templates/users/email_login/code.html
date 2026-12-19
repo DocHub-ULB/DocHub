@@ -11,7 +11,11 @@
 
 {% block content %}
     <div class="login-card">
-        {% if code_is_dead %}
+        {% if delivery_failed %}
+            <h1>Envoi <em>impossible</em></h1>
+            <p role="alert">On n'a pas réussi à t'envoyer l'email, et ce n'est pas de ta faute.</p>
+            <a href="{% url 'index' %}">Réessaie dans quelques minutes</a>
+        {% elif code_is_dead %}
             <h1>Ce code <em>ne marche plus</em></h1>
             <div class="notice is-danger login-card-notice" role="alert">
                 {% include "icons/alert-triangle.html" %}
@@ -26,13 +30,14 @@
         {% else %}
             <h1><em>Regarde</em> tes emails</h1>
             <p>
-                On vient d'envoyer un code à <strong>{{ email }}</strong>.
+                On envoie un code à <strong>{{ email }}</strong>.
                 Tape-le ici, ou clique sur le lien dans l'email.
             </p>
 
             <form method="post" action="{% url 'email_login_code' %}" data-controller="login-code">
                 {% csrf_token %}
 
+                {{ form.non_field_errors }}
                 {% for error in form.code.errors %}
                     <div class="notice is-danger login-card-notice" role="alert" id="code-error">
                         {% include "icons/alert-triangle.html" %}

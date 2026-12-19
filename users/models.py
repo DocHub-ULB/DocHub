@@ -127,7 +127,10 @@ class LoginCode(models.Model):
 
     created = models.DateTimeField(auto_now_add=True, db_index=True)
     email = models.CharField(max_length=512, db_index=True)
-    token_hash = models.CharField(max_length=128, unique=True)
+    source_hash = models.CharField(max_length=64, db_index=True, default="")
+    delivery_failed = models.BooleanField(default=False)
+    # The worker fills both hashes when it claims a pending delivery.
+    token_hash = models.CharField(max_length=128, unique=True, null=True)
     code_hash = models.CharField(max_length=128)
     next_url = models.CharField(max_length=2048, blank=True, default="")
     attempts = models.PositiveSmallIntegerField(default=0)

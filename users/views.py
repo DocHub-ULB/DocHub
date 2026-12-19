@@ -10,9 +10,10 @@ from django.template.response import TemplateResponse
 from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
+from kombu.exceptions import OperationalError
 from requests.exceptions import ConnectionError, SSLError
 
-from users import email_login
+from users import email_login, tasks
 from users.authBackend import (
     CasInvalidService,
     CasInvalidTicket,
@@ -200,22 +201,27 @@ def email_login_view(request):
     form = EmailLoginForm(request.POST)
     if form.is_valid():
         try:
-            login_code = email_login.send_login_email(
-                form.cleaned_data["email"], next_url
+            login_code = email_login.reserve_login_email(
+                form.cleaned_data["email"], email_login.source_hash(request), next_url
             )
+        except email_login.ResendTooSoon:
+            form.add_error(None, "Attends une minute avant de demander un autre email.")
         except email_login.TooManyEmails:
             form.add_error(
                 None,
-                "Tu as déjà demandé plusieurs emails de connexion. "
-                "Utilise le dernier que tu as reçu, ou réessaie dans une heure.",
-            )
-        except email_login.EmailNotSent:
-            form.add_error(
-                None,
-                "On n'a pas réussi à t'envoyer l'email, et ce n'est pas de ta faute. "
-                "Réessaie dans quelques minutes.",
+                "Trop de demandes. Si tu as reçu plusieurs emails, utilise le dernier "
+                "ou réessaie plus tard.",
             )
         else:
+            try:
+                tasks.send_login_email.apply_async(
+                    args=[login_code.pk],
+                    retry=False,
+                    expires=email_login.VALIDITY.total_seconds(),
+                )
+            except OperationalError:
+                logger.exception("Could not queue login email")
+                LoginCode.objects.filter(pk=login_code.pk).update(delivery_failed=True)
             request.session[SESSION_LOGIN_CODE_ID] = login_code.pk
             return redirect("email_login_code")
 
@@ -235,10 +241,15 @@ def email_login_code_view(request):
         return redirect("index")
 
     form = LoginCodeForm(request.POST or None)
-    attempts_left = None
-    if request.method == "POST" and form.is_valid():
+    attempts_left = email_login.attempts_left(login_code)
+    if request.method == "POST" and not login_code.token_hash:
+        form.add_error(
+            None, "Ton email est encore en cours d'envoi. Réessaie dans un instant."
+        )
+    elif request.method == "POST" and form.is_valid():
         if email_login.use_code(login_code, form.cleaned_data["code"]):
             return _finish_email_login(request, login_code)
+        login_code.refresh_from_db()
         attempts_left = email_login.attempts_left(login_code)
         if attempts_left == 1:
             form.add_error("code", "Ce code n'est pas bon. Il te reste un essai.")
@@ -253,6 +264,7 @@ def email_login_code_view(request):
         {
             "form": form,
             "email": login_code.email,
+            "delivery_failed": login_code.delivery_failed,
             # The code has expired, was used, or had too many wrong tries.
             "code_is_dead": attempts_left == 0,
         },

@@ -3,7 +3,7 @@
 We use this when ULB's CAS is down (settings.CAS_ENABLED = False).
 
 1. The student types their ULB address. We send one email with a link and
-   a 6-digit code (send_login_email).
+   a 6-digit code (reserve_login_email).
 2. They either click the link (works in any browser) or type the code in the
    page that is still open (works if they read their email on their phone).
 3. We find their account by email, or make a new one (get_or_create_user).
@@ -15,10 +15,12 @@ tried MAX_ATTEMPTS times, so it is not possible to guess it.
 import logging
 import secrets
 from datetime import timedelta
+from ipaddress import IPv6Address, ip_address, ip_network
 from smtplib import SMTPException
 
 from django.conf import settings
 from django.core.mail import send_mail
+from django.db import connection, transaction
 from django.db.models import F, Q
 from django.template.loader import render_to_string
 from django.urls import reverse
@@ -40,6 +42,9 @@ MAX_ATTEMPTS = 5
 # Limits on how many emails we send, so nobody can use us to flood a mailbox
 # or get our SMTP server blocked.
 MAX_EMAILS_PER_ADDRESS_PER_HOUR = 5
+RESEND_DELAY = timedelta(minutes=1)
+MAX_EMAILS_PER_IP_PER_MINUTE = 10
+MAX_EMAILS_PER_IP_PER_HOUR = 60
 MAX_EMAILS_PER_HOUR = 1000
 
 # We delete old login codes after this time.
@@ -50,7 +55,7 @@ class TooManyEmails(Exception):
     pass
 
 
-class EmailNotSent(Exception):
+class ResendTooSoon(TooManyEmails):
     pass
 
 
@@ -111,50 +116,85 @@ def _hash(value: str) -> str:
 
 
 def _still_valid() -> Q:
-    return Q(used=False, created__gte=timezone.now() - VALIDITY)
+    return Q(used=False, delivery_failed=False, created__gte=timezone.now() - VALIDITY)
 
 
-def send_login_email(email: str, next_url: str = "") -> LoginCode:
-    """Make a new login code for `email`, and send it by email.
+def source_hash(request) -> str:
+    # Production Caddy overwrites X-Forwarded-For and connects to Gunicorn
+    # over a Unix socket (empty REMOTE_ADDR). Never trust it on TCP.
+    peer = request.META.get("REMOTE_ADDR")
+    if peer == "":
+        peer = request.headers.get("x-forwarded-for", "")
+    try:
+        address = ip_address(peer)
+    except ValueError:
+        # Missing or malformed addresses share one quota.
+        source = "unknown"
+    else:
+        if isinstance(address, IPv6Address):
+            # Group privacy addresses from the same /64.
+            source = str(address.ipv4_mapped or ip_network((address, 64), strict=False))
+        else:
+            source = str(address)
+    return salted_hmac("users.login_source", source, algorithm="sha256").hexdigest()
 
-    Raise TooManyEmails if we sent too many emails recently, and EmailNotSent
-    if the SMTP server refused the email.
-    """
+
+@transaction.atomic
+def reserve_login_email(email: str, source: str, next_url: str = "") -> LoginCode:
+    """Reserve capacity before queueing. Failed deliveries still count."""
+    # Serialize the short check-and-insert across all web workers, including
+    # when there are no existing rows. SQLite takes a write lock on DELETE.
+    if connection.vendor == "postgresql":
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "SELECT pg_advisory_xact_lock(hashtext('users.login_email'))"
+            )
+
     now = timezone.now()
     LoginCode.objects.filter(created__lt=now - KEEP_CODES_FOR).delete()
-
     last_hour = LoginCode.objects.filter(created__gte=now - timedelta(hours=1))
+    by_source = last_hour.filter(source_hash=source)
+    # Plus tags and case share a quota. The two domains can belong to
+    # different students, so keep the full normalized address.
+    email = normalize_email(email)
+    mailbox = last_hour.filter(email=email)
     if (
-        last_hour.filter(email=email).count() >= MAX_EMAILS_PER_ADDRESS_PER_HOUR
+        by_source.filter(created__gte=now - timedelta(minutes=1)).count()
+        >= MAX_EMAILS_PER_IP_PER_MINUTE
+        or by_source.count() >= MAX_EMAILS_PER_IP_PER_HOUR
+        or mailbox.count() >= MAX_EMAILS_PER_ADDRESS_PER_HOUR
         or last_hour.count() >= MAX_EMAILS_PER_HOUR
     ):
         raise TooManyEmails
+    if mailbox.filter(created__gt=now - RESEND_DELAY).exists():
+        raise ResendTooSoon
+    return LoginCode.objects.create(email=email, source_hash=source, next_url=next_url)
 
+
+def deliver_login_email(pk: int) -> None:
+    # Only the row ID travels through the broker. Claim it once even if
+    # Celery delivers the task twice.
     token = secrets.token_urlsafe(32)
     code = f"{secrets.randbelow(1_000_000):06d}"
-    login_code = LoginCode.objects.create(
-        email=email,
-        token_hash=_hash(token),
-        code_hash=_hash(code),
-        next_url=next_url,
-    )
-
+    pending = LoginCode.objects.filter(_still_valid(), pk=pk, token_hash=None)
+    if not pending.update(token_hash=_hash(token), code_hash=_hash(code)):
+        return
+    email = LoginCode.objects.get(pk=pk).email
     link = furl(settings.BASE_URL)
     link.path = reverse("email_login_link", args=[token])
     context = {"code": code, "link": link.url, "validity_minutes": 15}
     try:
-        send_mail(
+        sent = send_mail(
             subject=f"Ton code de connexion DocHub : {code}",
             message=render_to_string("users/email_login/email.txt", context),
             from_email=None,  # settings.DEFAULT_FROM_EMAIL
             recipient_list=[email],
         )
-    except (SMTPException, OSError) as e:
+    except (SMTPException, OSError):
         logger.exception("Could not send the login email")
-        login_code.delete()
-        raise EmailNotSent from e
-
-    return login_code
+        sent = 0
+    if not sent:
+        LoginCode.objects.filter(pk=pk).update(delivery_failed=True)
 
 
 def find_by_token(token: str) -> LoginCode | None:
@@ -177,7 +217,10 @@ def use_code(login_code: LoginCode, code: str) -> bool:
     requests at the same time cannot try more than MAX_ATTEMPTS codes.
     """
     counted = LoginCode.objects.filter(
-        _still_valid(), pk=login_code.pk, attempts__lt=MAX_ATTEMPTS
+        _still_valid(),
+        pk=login_code.pk,
+        token_hash__isnull=False,
+        attempts__lt=MAX_ATTEMPTS,
     ).update(attempts=F("attempts") + 1)
     if not counted:
         return False
@@ -189,8 +232,11 @@ def use_code(login_code: LoginCode, code: str) -> bool:
 
 def attempts_left(login_code: LoginCode) -> int:
     """How many codes the student can still try. 0 if the code cannot work anymore."""
-    login_code.refresh_from_db()
-    if login_code.used or login_code.created < timezone.now() - VALIDITY:
+    if (
+        login_code.used
+        or login_code.delivery_failed
+        or login_code.created < timezone.now() - VALIDITY
+    ):
         return 0
     return max(0, MAX_ATTEMPTS - login_code.attempts)
 

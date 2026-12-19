@@ -140,7 +140,7 @@ if env("EMAIL_HOST", default=None):
                 "password": env("EMAIL_PASSWORD", default=""),
                 "use_tls": env.bool("EMAIL_USE_TLS", default=True),
                 "use_ssl": env.bool("EMAIL_USE_SSL", default=False),
-                # We send the login emails during the request: do not wait long.
+                # Bound SMTP waits on the shared Celery worker.
                 "timeout": 10,
             },
         }
