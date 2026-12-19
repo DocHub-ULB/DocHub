@@ -30,7 +30,8 @@ from users.models import PLACEHOLDER_NETID_PREFIX, LoginCode, User
 
 logger = logging.getLogger(__name__)
 
-# ULB gives addresses in both domains, and they are the same mailbox.
+# We accept addresses in both ULB domains. We do not take them as the same
+# mailbox: ULB sometimes gives the same name to two people, one in each domain.
 ULB_DOMAINS = ("ulb.be", "ulb.ac.be")
 
 VALIDITY = timedelta(minutes=15)
@@ -72,16 +73,13 @@ def is_ulb_email(email: str) -> bool:
 
 
 def find_user_by_email(email: str) -> User | None:
-    """Find a user by email. A ULB address matches in both ULB domains."""
-    exact = User.objects.filter(email__iexact=email).first()
-    if exact is not None or not is_ulb_email(email):
-        return exact
+    """Find a user by email, only in the same domain.
 
-    local = email.rpartition("@")[0]
-    same_mailbox = Q()
-    for domain in ULB_DOMAINS:
-        same_mailbox |= Q(email__iexact=f"{local}@{domain}")
-    return User.objects.filter(same_mailbox).order_by("pk").first()
+    "name@ulb.be" does not find "name@ulb.ac.be": they can be two different
+    people. Some old accounts have the same email with a different case: we
+    take the oldest, so that the result is always the same.
+    """
+    return User.objects.filter(email__iexact=email).order_by("pk").first()
 
 
 def guess_name(email: str) -> tuple[str, str]:

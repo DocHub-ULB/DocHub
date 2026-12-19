@@ -136,7 +136,7 @@ def test_email_fallback_updates_netid(fake_base_url):
 @responses.activate
 def test_cas_takes_over_a_user_from_the_email_login(fake_base_url):
     """A user created by the email login gets their real netid at the first CAS
-    login, even if CAS gives their address in the other ULB domain."""
+    login."""
     User.objects.create_user(
         netid="email:gaston.lagaffe@ulb.be",
         email="gaston.lagaffe@ulb.be",
@@ -144,13 +144,30 @@ def test_cas_takes_over_a_user_from_the_email_login(fake_base_url):
         last_name="Lagaffe",
     )
 
-    _mock_cas_response("glagaff", "gaston.lagaffe@ulb.ac.be")
+    _mock_cas_response("glagaff", "gaston.lagaffe@ulb.be")
     user = UlbCasBackend().authenticate(None, ticket=TICKET)
 
     assert User.objects.count() == 1
     assert user.netid == "glagaff"
     assert not user.has_placeholder_netid
-    assert user.email == "gaston.lagaffe@ulb.ac.be"
+    assert user.email == "gaston.lagaffe@ulb.be"
+
+
+@responses.activate
+def test_cas_does_not_take_over_a_user_in_the_other_ulb_domain(fake_base_url):
+    """The same name in the other ULB domain can be a different person."""
+    other = User.objects.create_user(
+        netid="email:gaston.lagaffe@ulb.be",
+        email="gaston.lagaffe@ulb.be",
+        first_name="Gaston",
+    )
+
+    _mock_cas_response("glagaff", "gaston.lagaffe@ulb.ac.be")
+    user = UlbCasBackend().authenticate(None, ticket=TICKET)
+
+    assert user.pk != other.pk
+    other.refresh_from_db()
+    assert other.netid == "email:gaston.lagaffe@ulb.be"
 
 
 @responses.activate

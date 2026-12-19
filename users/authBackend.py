@@ -45,7 +45,7 @@ class UlbCasBackend:
         # Get or create a user from the parsed user_dict
         # Prefer matching by netid (primary CAS identifier), fall back to email.
         # The email fallback also finds the users that the email login created
-        # (users/email_login.py), in both ULB domains: the netid below then
+        # (users/email_login.py), with the same address: the netid below then
         # replaces their placeholder netid.
         try:
             user = User.objects.get(netid=user_dict["netid"])

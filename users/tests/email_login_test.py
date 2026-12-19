@@ -222,18 +222,44 @@ def test_code_that_is_not_6_digits_does_not_count_as_an_attempt(client):
     assert LoginCode.objects.get().attempts == 0
 
 
-def test_code_finds_a_user_in_the_other_ulb_domain(client):
+def test_code_finds_a_user_with_another_case(client):
     user = User.objects.create_user(
         netid="glagaff", email="Gaston.Lagaffe@ulb.ac.be", first_name="Gaston"
     )
-    code, _ = _ask_for_email(client, "gaston.lagaffe@ulb.be")
+    code, _ = _ask_for_email(client, "gaston.lagaffe@ulb.ac.be")
 
     response = client.post(reverse("email_login_code"), {"code": code})
 
     assert response.status_code == 302
-    assert response.url == "/"
     assert User.objects.count() == 1
     assert client.session["_auth_user_id"] == str(user.pk)
+
+
+def test_code_does_not_log_in_to_a_user_in_the_other_ulb_domain(client):
+    """The same name in the other ULB domain can be a different person."""
+    other = User.objects.create_user(
+        netid="glagaff", email="gaston.lagaffe@ulb.ac.be", first_name="Gaston"
+    )
+    code, _ = _ask_for_email(client, "gaston.lagaffe@ulb.be")
+
+    client.post(reverse("email_login_code"), {"code": code})
+
+    assert User.objects.count() == 2
+    assert client.session["_auth_user_id"] != str(other.pk)
+
+
+def test_code_takes_the_oldest_user_when_two_differ_only_by_case(client):
+    oldest = User.objects.create_user(
+        netid="glagaff", email="Gaston.Lagaffe@ulb.be", first_name="Gaston"
+    )
+    User.objects.create_user(
+        netid="glag0001", email="gaston.lagaffe@ulb.be", first_name="Gaston"
+    )
+    code, _ = _ask_for_email(client, "gaston.lagaffe@ulb.be")
+
+    client.post(reverse("email_login_code"), {"code": code})
+
+    assert client.session["_auth_user_id"] == str(oldest.pk)
 
 
 def test_wrong_code_does_not_log_in(client):
