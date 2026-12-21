@@ -1,29 +1,11 @@
 {% load login_url %}
-{% comment %}
-The call to action of the logged-out home page and of the login wall.
-With CAS, a button to auth.ulb.be. Without CAS, the email field of the email
-login (users/email_login.py), so the student gets their link in one click.
-Pass `next` for the page to open after the login.
-{% endcomment %}
 <div class="landing-cta">
-    {% if CAS_ENABLED %}
+    {% if not EMAIL_LOGIN_ENABLED %}
         <a class="btn btn-accent btn-lg" href="{% login_url next %}" id="login_link">
             {% include "icons/log-in.html" %}
             Connexion avec ton compte ULB
         </a>
     {% else %}
-        <form method="post" action="{% url 'email_login' %}" class="landing-login">
-            {% csrf_token %}
-            <label for="landing-login-email" class="form-label">Ton adresse ULB</label>
-            <div class="landing-login-row">
-                <input type="email" name="email" id="landing-login-email" class="form-control"
-                       placeholder="prenom.nom@ulb.be" autocomplete="email" required>
-                <button type="submit" class="btn btn-accent btn-lg" id="login_link">
-                    {% include "icons/log-in.html" %}
-                    Se connecter avec l'email
-                </button>
-            </div>
-            <input type="hidden" name="next" value="{{ next|default:'' }}">
-        </form>
+        {% include "users/email_login/_form.html" with form=email_login_form %}
     {% endif %}
 </div>

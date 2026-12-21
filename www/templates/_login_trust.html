@@ -1,14 +1,8 @@
-{% comment %}
-Every page that asks a visitor for ULB credentials says the same thing about
-them, so the claim lives here: the button leads to ULB's own CAS
-(users/authBackend.py), and DocHub only ever receives a ticket from it.
-When CAS is turned off, the button leads to the email login
-(users/email_login.py) instead, and there is no password at all.
-{% endcomment %}
-{% if CAS_ENABLED %}
+{% load login_url %}
+{% if not EMAIL_LOGIN_ENABLED %}
     Pas de compte à créer&nbsp;: la connexion passe par <strong>auth.ulb.be</strong>,
     la page officielle de l'ULB, et DocHub ne voit jamais ton mot de passe.
 {% else %}
-    Pas de compte à créer ni de mot de passe&nbsp;: on t'envoie un lien
-    de connexion sur ton adresse ULB.
+    Si tu as déjà un compte DocHub, on t'envoie un code sur ton adresse ULB.
+    Sinon, <a href="{% login_url request.get_full_path cas=True %}">connecte-toi avec ton compte ULB</a>.
 {% endif %}

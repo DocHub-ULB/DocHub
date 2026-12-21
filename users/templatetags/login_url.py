@@ -14,5 +14,7 @@ register = template.Library()
 
 
 @register.simple_tag(name="login_url")
-def login_url(next=None):
-    return reverse("login", query={"next": next} if next else {})
+def login_url(next=None, *, cas=False):
+    return reverse(
+        "cas_login" if cas else "login", query={"next": next} if next else {}
+    )

@@ -32,14 +32,6 @@ urlpatterns = [
     path(
         "login/email/code/", users.views.email_login_code_view, name="email_login_code"
     ),
-    path(
-        "login/email/link/",
-        users.views.email_login_link_view,
-        name="email_login_link",
-    ),
-    path(
-        "login/email/name/", users.views.email_login_name_view, name="email_login_name"
-    ),
     path("logout", LogoutView.as_view(next_page="/"), name="logout"),
     path("rgpd", TemplateView.as_view(template_name="rgpd.html"), name="rgpd"),
     path(

@@ -4,11 +4,6 @@ from django.contrib.auth.models import AbstractBaseUser, UserManager
 from django.db import models
 from django.utils import timezone
 
-# The email login (users/email_login.py) creates users before we know their
-# netid. They get "email:<their address>" as netid. On their first CAS login,
-# UlbCasBackend finds them by email and replaces it with the real netid.
-PLACEHOLDER_NETID_PREFIX = "email:"
-
 
 class CustomUserManager(UserManager):
     def _create_user(self, netid, email, password, **extra_fields):
@@ -95,13 +90,7 @@ class User(AbstractBaseUser):
         return self.netid
 
     def initials(self):
-        # A user created by the email login can have an empty last name.
-        return self.first_name[:1] + self.last_name[:1]
-
-    @property
-    def has_placeholder_netid(self):
-        """True for a user created by the email login, before their first CAS login."""
-        return self.netid.startswith(PLACEHOLDER_NETID_PREFIX)
+        return self.first_name[0] + self.last_name[0]
 
 
 class CasFailure(models.Model):
@@ -119,18 +108,12 @@ class CasFailure(models.Model):
 
 
 class LoginCode(models.Model):
-    """A one-time login link and code, sent by email (see users/email_login.py).
-
-    We only keep hashes of the link token and of the code, so a copy of the
-    database does not let somebody log in.
-    """
+    """A one-time email code. An empty hash means delivery is pending."""
 
     created = models.DateTimeField(auto_now_add=True, db_index=True)
     email = models.CharField(max_length=512, db_index=True)
     source_hash = models.CharField(max_length=64, db_index=True, default="")
     delivery_failed = models.BooleanField(default=False)
-    # The worker fills both hashes when it claims a pending delivery.
-    token_hash = models.CharField(max_length=128, unique=True, null=True)
     code_hash = models.CharField(max_length=128)
     next_url = models.CharField(max_length=2048, blank=True, default="")
     attempts = models.PositiveSmallIntegerField(default=0)

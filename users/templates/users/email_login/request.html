@@ -1,10 +1,5 @@
 {% extends "base_public.html" %}
 
-{% comment %}
-Only shown when the email login form of the home page (_login_cta.html) has an
-error, so the student can correct it here.
-{% endcomment %}
-
 {% block analytics %}{% endblock %}
 
 {% block title %}Connexion — DocHub{% endblock %}
@@ -13,25 +8,6 @@ error, so the student can correct it here.
     <div class="login-card">
         <h1><em>Oups</em>, réessaie&nbsp;!</h1>
 
-        {% for error in form.non_field_errors %}
-            <div class="notice is-danger login-card-notice" role="alert">
-                {% include "icons/alert-triangle.html" %}
-                <div>{{ error }}</div>
-            </div>
-        {% endfor %}
-        {% for error in form.email.errors %}
-            <div class="notice is-danger login-card-notice" role="alert">
-                {% include "icons/alert-triangle.html" %}
-                <div>{{ error }}</div>
-            </div>
-        {% endfor %}
-
-        <form method="post" action="{% url 'email_login' %}">
-            {% csrf_token %}
-            <label for="{{ form.email.id_for_label }}" class="form-label">{{ form.email.label }}</label>
-            {{ form.email }}
-            <input type="hidden" name="next" value="{{ next }}">
-            <button type="submit" class="btn btn-accent btn-lg">Se connecter avec l'email</button>
-        </form>
+        {% include "users/email_login/_form.html" %}
     </div>
 {% endblock content %}

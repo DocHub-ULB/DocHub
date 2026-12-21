@@ -1,19 +1,18 @@
 {% extends "base_public.html" %}
 
-{% load static %}
+{% load login_url %}
 
 {% block analytics %}{% endblock %}
 
 {% block title %}Regarde tes emails — DocHub{% endblock %}
 
-{% block head %}
-    {# For the login-code controller. The public pages do not load main.js. #}
-    <script type="module" src="{% static "main.js" %}" defer></script>
-{% endblock head %}
-
 {% block content %}
     <div class="login-card">
-        {% if delivery_failed %}
+        {% if needs_cas %}
+            <h1>Utilise ton <em>compte ULB</em></h1>
+            <p>Cette adresse ne permet pas de retrouver ton compte DocHub. Pour ta première connexion, passe par l'ULB.</p>
+            <a class="btn btn-accent btn-lg" href="{% login_url next cas=True %}">Connexion avec ton compte ULB</a>
+        {% elif delivery_failed %}
             <h1>Envoi <em>impossible</em></h1>
             <p role="alert">On n'a pas réussi à t'envoyer l'email, et ce n'est pas de ta faute.</p>
             <a href="{% url 'index' %}">Réessaie dans quelques minutes</a>
@@ -33,10 +32,10 @@
             <h1><em>Regarde</em> tes emails</h1>
             <p>
                 On envoie un code à <strong>{{ email }}</strong>.
-                Tape-le ici, ou clique sur le lien dans l'email.
+                Tape-le ici pour te connecter.
             </p>
 
-            <form method="post" action="{% url 'email_login_code' %}" data-controller="login-code">
+            <form method="post" action="{% url 'email_login_code' %}">
                 {% csrf_token %}
 
                 {{ form.non_field_errors }}

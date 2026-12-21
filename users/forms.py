@@ -1,7 +1,6 @@
 from django import forms
 
 from users.email_login import is_ulb_email, normalize_email
-from users.models import User
 
 
 class EmailLoginForm(forms.Form):
@@ -19,7 +18,6 @@ class EmailLoginForm(forms.Form):
                 "class": "form-control",
                 "autocomplete": "email",
                 "placeholder": "prenom.nom@ulb.be",
-                "autofocus": True,
             }
         ),
     )
@@ -59,9 +57,6 @@ class LoginCodeForm(forms.Form):
                 "placeholder": "······",
                 "spellcheck": "false",
                 "autofocus": True,
-                # static/main.js: sends the form when the 6th digit is in.
-                "data-login-code-target": "input",
-                "data-action": "input->login-code#check",
             }
         ),
     )
@@ -73,18 +68,3 @@ class LoginCodeForm(forms.Form):
                 "Le code a 6 chiffres. Vérifie-le dans l'email."
             )
         return code
-
-
-class NameForm(forms.ModelForm):
-    class Meta:
-        model = User
-        fields = ["first_name", "last_name"]
-        labels = {"first_name": "Prénom", "last_name": "Nom"}
-        widgets = {
-            "first_name": forms.TextInput(
-                attrs={"class": "form-control", "autocomplete": "given-name"}
-            ),
-            "last_name": forms.TextInput(
-                attrs={"class": "form-control", "autocomplete": "family-name"}
-            ),
-        }

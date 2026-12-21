@@ -121,10 +121,8 @@ AUTHENTICATION_BACKENDS = [
     "django.contrib.auth.backends.ModelBackend",
 ]
 
-# Log in with ULB's CAS (auth.ulb.be). When CAS is down, set CAS_ENABLED=False:
-# the login button then sends a link and a code to the student's ULB address
-# (users/email_login.py).
-CAS_ENABLED = env.bool("CAS_ENABLED", default=True)
+# Offer email codes alongside CAS for existing accounts.
+EMAIL_LOGIN_ENABLED = env.bool("EMAIL_LOGIN_ENABLED", default=False)
 
 # Outgoing email. In production, set EMAIL_HOST, and if needed EMAIL_PORT,
 # EMAIL_USERNAME, EMAIL_PASSWORD and EMAIL_USE_TLS / EMAIL_USE_SSL.

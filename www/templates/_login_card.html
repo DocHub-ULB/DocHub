@@ -1,33 +1,17 @@
-{% comment %}
-The email login card beside the hero of the logged-out home page, when CAS is
-off (users/email_login.py). The email login is only a stopgap while the ULB
-repairs its IT systems: the card says so, and the CAS button stays next to it.
-Pass `next` for the page to open after the login.
-{% endcomment %}
 <aside class="landing-login-card" aria-labelledby="landing-login-title">
     <h2 id="landing-login-title"><em>Plan</em> B</h2>
     <p class="landing-login-intro">
         L'ULB répare encore ses systèmes informatiques après la panne, alors la
         connexion avec ton compte ULB ne marche peut-être pas. En attendant,
-        connecte-toi avec ton adresse ULB&nbsp;: on t'y envoie un lien et un code.
+        si tu as déjà un compte DocHub, on peut t'envoyer un code par email.
     </p>
 
-    <form method="post" action="{% url 'email_login' %}">
-        {% csrf_token %}
-        <label for="landing-login-email" class="form-label">Ton adresse ULB</label>
-        <input type="email" name="email" id="landing-login-email" class="form-control"
-               placeholder="prenom.nom@ulb.be" autocomplete="email" required>
-        <input type="hidden" name="next" value="{{ next|default:'' }}">
-        <button type="submit" class="btn btn-accent btn-lg">
-            Se connecter avec l'email
-        </button>
-    </form>
+    {% include "users/email_login/_form.html" with form=email_login_form %}
 
     <p class="landing-login-note">
         {% include "icons/sparkles.html" %}
         <span>
-            On t'envoie un lien magique et un code sur ton adresse ULB&nbsp;:
-            pas de compte à créer, ni de mot de passe à retenir.
+            Utilise l'adresse ULB associée à ton compte DocHub.
         </span>
     </p>
 </aside>

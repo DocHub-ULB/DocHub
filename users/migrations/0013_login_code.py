@@ -23,7 +23,11 @@ class Migration(migrations.Migration):
                 ),
                 ("created", models.DateTimeField(auto_now_add=True, db_index=True)),
                 ("email", models.CharField(db_index=True, max_length=512)),
-                ("token_hash", models.CharField(max_length=128, unique=True)),
+                (
+                    "source_hash",
+                    models.CharField(db_index=True, default="", max_length=64),
+                ),
+                ("delivery_failed", models.BooleanField(default=False)),
                 ("code_hash", models.CharField(max_length=128)),
                 ("next_url", models.CharField(blank=True, default="", max_length=2048)),
                 ("attempts", models.PositiveSmallIntegerField(default=0)),

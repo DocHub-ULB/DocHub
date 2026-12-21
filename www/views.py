@@ -79,8 +79,6 @@ def index(request):
             "documents": floor(Document.objects.count()),
             "pages": floor(page_count, 2),
             "users": floor(User.objects.count()),
-            # The page to open after the login (/login sends here when CAS is
-            # off). The email login checks that it is a page of DocHub.
             "next": request.GET.get("next", ""),
         }
         return render(request, "index.html", context)

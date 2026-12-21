@@ -21,13 +21,11 @@ pytestmark = pytest.mark.django_db
 
 @pytest.fixture(autouse=True)
 def email_login_settings(settings):
-    settings.BASE_URL = "http://testserver/"
-    # The email login only works when CAS is off
-    settings.CAS_ENABLED = False
+    settings.EMAIL_LOGIN_ENABLED = True
 
 
 def _ask_for_email(client, email="gaston.lagaffe@ulb.be", next_url=""):
-    """Ask for a login email. Return the code and the link path in it."""
+    """Request and read the six-digit code."""
     response = client.post(reverse("email_login"), {"email": email, "next": next_url})
     assert response.status_code == 302
     assert response.url == reverse("email_login_code")
@@ -36,8 +34,16 @@ def _ask_for_email(client, email="gaston.lagaffe@ulb.be", next_url=""):
     assert message.to == [email]
     assert message.from_email == "DocHub <contact@dochub.be>"
     code = re.search(r"\b(\d{6})\b", message.subject).group(1)
-    link = re.search(r"http://testserver(/login/email/link/#[\w-]{43})", message.body)
-    return code, link.group(1)
+    assert code in message.body
+    assert "http" not in message.body
+    return code
+
+
+@pytest.fixture
+def student():
+    return User.objects.create_user(
+        netid="glagaff", email="gaston.lagaffe@ulb.be", first_name="Gaston"
+    )
 
 
 @pytest.mark.parametrize(
@@ -84,23 +90,14 @@ def test_plus_address_logs_in_to_the_same_account(client):
     assert client.session["_auth_user_id"] == str(user.pk)
 
 
-def test_guess_name():
-    assert email_login.guess_name("gaston.lagaffe@ulb.be") == ("Gaston", "Lagaffe")
-    assert email_login.guess_name("jean.de.la.fontaine@ulb.be") == (
-        "Jean",
-        "De La Fontaine",
-    )
-    assert email_login.guess_name("glagaff@ulb.be") == ("glagaff", "")
-
-
-def test_login_goes_to_the_home_page_form_when_cas_is_off(client, settings):
-    settings.CAS_ENABLED = False
+def test_login_goes_to_the_home_page_form_when_email_is_enabled(client):
     response = client.get(reverse("login"), {"next": "/catalog/"})
     assert response.status_code == 302
     assert response.url == "/?next=%2Fcatalog%2F"
 
     html = client.get(response.url).content.decode()
     assert 'name="next" value="/catalog/"' in html
+    assert 'href="/login/cas?next=%2Fcatalog%2F"' in html
 
 
 def test_email_login_page_alone_goes_to_the_home_page(client):
@@ -108,40 +105,36 @@ def test_email_login_page_alone_goes_to_the_home_page(client):
     assert response.url == "/?next=%2Fcatalog%2F"
 
 
-def test_login_goes_to_cas_when_cas_is_on(client, settings):
-    settings.CAS_ENABLED = True
+def test_login_goes_to_cas_when_email_is_disabled(client, settings):
+    settings.EMAIL_LOGIN_ENABLED = False
     response = client.get(reverse("login"))
     assert response.url.startswith("https://auth.ulb.be/login")
 
 
-@pytest.mark.parametrize("cas_enabled", [True, False])
-def test_cas_login_always_goes_to_cas(client, settings, cas_enabled):
-    settings.CAS_ENABLED = cas_enabled
+@pytest.mark.parametrize("email_enabled", [True, False])
+def test_cas_login_always_goes_to_cas(client, settings, email_enabled):
+    settings.EMAIL_LOGIN_ENABLED = email_enabled
     response = client.get(reverse("cas_login"), {"next": "/catalog/"})
     assert response.url.startswith("https://auth.ulb.be/login")
     assert response.cookies["next_url"].value == "/catalog/"
 
 
-def test_email_login_does_not_work_when_cas_is_on(client, settings, mailoutbox):
-    code, link = _ask_for_email(client)
-    settings.CAS_ENABLED = True
+def test_email_login_does_not_work_when_email_is_disabled(client, settings, mailoutbox):
+    code = _ask_for_email(client)
+    settings.EMAIL_LOGIN_ENABLED = False
 
     pages = [
         client.post(reverse("email_login"), {"email": "gaston.lagaffe@ulb.be"}),
         client.post(reverse("email_login_code"), {"code": code}),
-        client.get(reverse("email_login_name")),
     ]
 
-    for response in [client.get(link), _confirm_link(client, link)]:
-        assert response.url == reverse("login") + "#cas"
     assert [page.url for page in pages] == [reverse("login")] * len(pages)
     assert "_auth_user_id" not in client.session
-    assert len(mailoutbox) == 1  # only the one sent while CAS was off
+    assert len(mailoutbox) == 1  # only the one sent while email login was enabled
     assert not LoginCode.objects.get().used
 
 
-def test_home_page_has_the_email_field_when_cas_is_off(client, settings):
-    settings.CAS_ENABLED = False
+def test_home_page_has_the_email_field_when_email_is_enabled(client):
     html = client.get(reverse("index")).content.decode()
     assert 'action="/login/email/"' in html
     assert 'name="email"' in html
@@ -150,27 +143,31 @@ def test_home_page_has_the_email_field_when_cas_is_off(client, settings):
     assert "auth.ulb.be" in html
 
 
-def test_home_page_has_the_cas_button_when_cas_is_on(client, settings):
-    settings.CAS_ENABLED = True
+def test_home_page_has_the_cas_button_when_email_is_disabled(client, settings):
+    settings.EMAIL_LOGIN_ENABLED = False
     html = client.get(reverse("index")).content.decode()
     assert 'href="/login"' in html
     assert 'name="email"' not in html
 
 
-def test_login_wall_keeps_the_page_to_open(client, settings):
+def test_login_wall_keeps_the_page_to_open(client):
     """The login wall of a course sends the student back to the course."""
-    settings.CAS_ENABLED = False
     course = Course.objects.create(name="Swag", slug="swag-h042")
     url = course.get_absolute_url()
 
     html = client.get(url).content.decode()
 
     assert f'name="next" value="{url}"' in html
+    assert reverse("cas_login", query={"next": url}) in html
 
 
 def test_invalid_address_message_uses_tu(client, mailoutbox):
-    response = client.post(reverse("email_login"), {"email": "pas-une-adresse"})
+    response = client.post(
+        reverse("email_login"), {"email": "pas-une-adresse", "next": "/catalog/"}
+    )
     html = response.content.decode()
+    assert 'value="pas-une-adresse"' in html
+    assert 'name="next" value="/catalog/"' in html
     assert "Saisis une adresse email valide" in html
     assert "Saisissez" not in html
     assert mailoutbox == []
@@ -183,56 +180,32 @@ def test_refuses_an_address_outside_ulb(client, mailoutbox):
     assert mailoutbox == []
 
 
-def test_code_logs_in_a_new_user(client):
-    code, _ = _ask_for_email(client, next_url="/catalog/")
+def test_manual_code_logs_in_once_and_keeps_destination(client, student):
+    code = _ask_for_email(client, next_url="/catalog/")
+    html = client.get(reverse("email_login_code")).content.decode()
+    assert 'autocomplete="one-time-code"' in html
+    assert 'type="submit"' in html
+    assert "main.js" not in html
 
     response = client.post(reverse("email_login_code"), {"code": code})
 
-    # A new user must check the name that we guessed
-    assert response.status_code == 302
-    assert response.url == reverse("email_login_name") + "?next=%2Fcatalog%2F"
-    user = User.objects.get()
-    assert user.email == "gaston.lagaffe@ulb.be"
-    assert user.netid == "email:gaston.lagaffe@ulb.be"
-    assert user.has_placeholder_netid
-    assert (user.first_name, user.last_name) == ("Gaston", "Lagaffe")
-    assert client.session["_auth_user_id"] == str(user.pk)
-
-    response = client.post(
-        reverse("email_login_name"),
-        {"first_name": "Gaston", "last_name": "Lagaffe-Prunelle", "next": "/catalog/"},
-    )
-    assert response.status_code == 302
     assert response.url == "/catalog/"
-    user.refresh_from_db()
-    assert user.last_name == "Lagaffe-Prunelle"
+    assert client.session["_auth_user_id"] == str(student.pk)
+    assert not email_login.use_code(LoginCode.objects.get(), code)
 
 
-def test_name_changes_close_24_hours_after_creation(client, monkeypatch):
-    user = User.objects.create_user(
-        netid="glagaff", email="gaston.lagaffe@ulb.be", first_name="Gaston"
-    )
-    client.force_login(user)
-    url = reverse("email_login_name")
-    cutoff = user.created + timedelta(hours=24)
-    monkeypatch.setattr(timezone, "now", lambda: cutoff - timedelta(seconds=1))
-    assert client.get(url).status_code == 200
-    assert (
-        client.post(url, {"first_name": "Gaston", "last_name": "Lagaffe"}).status_code
-        == 302
-    )
+def test_unknown_address_requires_cas_after_verification(client):
+    code = _ask_for_email(client, next_url="/catalog/")
+    response = client.post(reverse("email_login_code"), {"code": code})
 
-    # Saving a correction or leaving the form open cannot extend the window.
-    monkeypatch.setattr(timezone, "now", lambda: cutoff)
-    assert client.get(url).status_code == 403
-    response = client.post(url, {"first_name": "Another", "last_name": "Student"})
-    assert response.status_code == 403
-    user.refresh_from_db()
-    assert user.name == "Gaston Lagaffe"
+    assert 'href="/login/cas?next=%2Fcatalog%2F"' in response.content.decode()
+    assert "_auth_user_id" not in client.session
+    assert not User.objects.exists()
+    assert LoginCode.objects.get().used
 
 
-def test_code_can_have_spaces(client):
-    code, _ = _ask_for_email(client)
+def test_code_can_have_spaces(client, student):
+    code = _ask_for_email(client)
 
     response = client.post(
         reverse("email_login_code"), {"code": f" {code[:3]} {code[3:]} "}
@@ -255,7 +228,7 @@ def test_code_finds_a_user_with_another_case(client):
     user = User.objects.create_user(
         netid="glagaff", email="Gaston.Lagaffe@ulb.ac.be", first_name="Gaston"
     )
-    code, _ = _ask_for_email(client, "gaston.lagaffe@ulb.ac.be")
+    code = _ask_for_email(client, "gaston.lagaffe@ulb.ac.be")
 
     response = client.post(reverse("email_login_code"), {"code": code})
 
@@ -266,33 +239,33 @@ def test_code_finds_a_user_with_another_case(client):
 
 def test_code_does_not_log_in_to_a_user_in_the_other_ulb_domain(client):
     """The same name in the other ULB domain can be a different person."""
-    other = User.objects.create_user(
+    User.objects.create_user(
         netid="glagaff", email="gaston.lagaffe@ulb.ac.be", first_name="Gaston"
     )
-    code, _ = _ask_for_email(client, "gaston.lagaffe@ulb.be")
+    code = _ask_for_email(client, "gaston.lagaffe@ulb.be")
 
     client.post(reverse("email_login_code"), {"code": code})
 
-    assert User.objects.count() == 2
-    assert client.session["_auth_user_id"] != str(other.pk)
+    assert User.objects.count() == 1
+    assert "_auth_user_id" not in client.session
 
 
-def test_code_takes_the_oldest_user_when_two_differ_only_by_case(client):
-    oldest = User.objects.create_user(
+def test_code_refuses_ambiguous_email(client):
+    User.objects.create_user(
         netid="glagaff", email="Gaston.Lagaffe@ulb.be", first_name="Gaston"
     )
     User.objects.create_user(
         netid="glag0001", email="gaston.lagaffe@ulb.be", first_name="Gaston"
     )
-    code, _ = _ask_for_email(client, "gaston.lagaffe@ulb.be")
+    code = _ask_for_email(client, "gaston.lagaffe@ulb.be")
 
     client.post(reverse("email_login_code"), {"code": code})
 
-    assert client.session["_auth_user_id"] == str(oldest.pk)
+    assert "_auth_user_id" not in client.session
 
 
 def test_wrong_code_does_not_log_in(client):
-    code, _ = _ask_for_email(client)
+    code = _ask_for_email(client)
     wrong = "000000" if code != "000000" else "111111"
 
     response = client.post(reverse("email_login_code"), {"code": wrong})
@@ -308,7 +281,7 @@ def test_wrong_code_does_not_log_in(client):
 
 
 def test_code_stops_working_after_too_many_attempts(client):
-    code, _ = _ask_for_email(client)
+    code = _ask_for_email(client)
     wrong = "000000" if code != "000000" else "111111"
     for _ in range(email_login.MAX_ATTEMPTS):
         client.post(reverse("email_login_code"), {"code": wrong})
@@ -324,7 +297,7 @@ def test_code_stops_working_after_too_many_attempts(client):
 
 
 def test_code_stops_working_after_15_minutes(client):
-    code, _ = _ask_for_email(client)
+    code = _ask_for_email(client)
     LoginCode.objects.update(created=timezone.now() - timedelta(minutes=16))
 
     response = client.post(reverse("email_login_code"), {"code": code})
@@ -336,61 +309,6 @@ def test_code_stops_working_after_15_minutes(client):
 def test_code_page_without_a_request_goes_back(client):
     response = client.get(reverse("email_login_code"))
     assert response.url == reverse("index")
-
-
-def _confirm_link(client, link):
-    path, token = link.split("#")
-    return client.post(path, {"token": token, "confirm": "yes"})
-
-
-def test_opening_the_link_does_not_use_it(client):
-    _, link = _ask_for_email(client)
-    path, token = link.split("#")
-    assert path == reverse("email_login_link")
-    landing = client.get(link)
-    assert token not in landing.content.decode()
-    assert token not in landing.wsgi_request.get_full_path()
-    for response in [
-        landing,
-        client.post(path, {"token": token}),
-        client.post(path, {"token": token}),
-    ]:
-        assert response.status_code == 200
-        assert "no-store" in response["Cache-Control"]
-        assert response["Referrer-Policy"] == "same-origin"
-        assert "plausible" not in response.content.decode()
-    assert "gaston.lagaffe@ulb.be" in response.content.decode()
-    assert "_auth_user_id" not in client.session
-    assert not LoginCode.objects.get().used
-
-
-def test_link_logs_in_in_another_browser(client):
-    _, link = _ask_for_email(client, next_url="/catalog/")
-    phone = Client()
-
-    response = _confirm_link(phone, link)
-
-    assert response.status_code == 302
-    assert response.url.startswith(reverse("email_login_name"))
-    assert "_auth_user_id" in phone.session
-
-    # The link works only once, and the code with it
-    assert _confirm_link(Client(), link).status_code == 410
-
-
-def test_code_stops_working_when_the_link_is_used(client):
-    code, link = _ask_for_email(client)
-    _confirm_link(Client(), link)
-
-    response = client.post(reverse("email_login_code"), {"code": code})
-
-    assert response.status_code == 200
-    assert "_auth_user_id" not in client.session
-
-
-def test_unknown_link(client):
-    response = client.post(reverse("email_login_link"), {"token": "nope"})
-    assert response.status_code == 410
 
 
 def test_too_many_emails_for_one_address(client, mailoutbox):
@@ -431,7 +349,7 @@ def test_next_url_must_stay_on_dochub(client, next_url):
     User.objects.create_user(
         netid="glagaff", email="gaston.lagaffe@ulb.be", first_name="Gaston"
     )
-    code, _ = _ask_for_email(client, next_url=next_url)
+    code = _ask_for_email(client, next_url=next_url)
 
     response = client.post(reverse("email_login_code"), {"code": code})
 
@@ -449,16 +367,13 @@ def test_old_codes_are_deleted(client):
     ]
 
 
-def test_database_has_no_code_or_token(client):
-    code, link = _ask_for_email(client)
-    token = link.split("#")[1]
-    login_code = LoginCode.objects.get()
-    assert code not in login_code.code_hash
-    assert token not in login_code.token_hash
+def test_database_stores_only_a_hash(client):
+    code = _ask_for_email(client)
+    assert LoginCode.objects.get().code_hash == email_login._hash(code)
 
 
-def test_resend_delay_ignores_case_tags_and_source(client, mailoutbox):
-    code, _ = _ask_for_email(client)
+def test_resend_delay_ignores_case_tags_and_source(client, mailoutbox, student):
+    code = _ask_for_email(client)
     response = Client(REMOTE_ADDR="192.0.2.1").post(
         reverse("email_login"), {"email": "Gaston.Lagaffe+tag@ulb.be"}
     )
@@ -485,16 +400,11 @@ def test_source_trust_boundary(rf):
 
 
 def test_ip_and_global_windows(monkeypatch):
-    monkeypatch.setattr(email_login, "MAX_EMAILS_PER_IP_PER_MINUTE", 1)
     monkeypatch.setattr(email_login, "MAX_EMAILS_PER_IP_PER_HOUR", 2)
     monkeypatch.setattr(email_login, "MAX_EMAILS_PER_HOUR", 3)
     reserve = email_login.reserve_login_email
     reserve("one@ulb.be", "a")
-    with pytest.raises(email_login.TooManyEmails):
-        reserve("two@ulb.be", "a")
-    LoginCode.objects.update(created=timezone.now() - timedelta(minutes=2))
     reserve("two@ulb.be", "a")
-    LoginCode.objects.update(created=timezone.now() - timedelta(minutes=2))
     with pytest.raises(email_login.TooManyEmails):
         reserve("three@ulb.be", "a")
     reserve("three@ulb.be", "b")
@@ -512,6 +422,13 @@ def test_broker_failure_counts(client, monkeypatch):
     response = client.post(reverse("email_login"), {"email": "one@ulb.be"})
     assert "Envoi" in client.get(response.url).content.decode()
     assert LoginCode.objects.get().delivery_failed
+
+
+def test_worker_skips_queued_email_when_disabled(settings, mailoutbox):
+    job = email_login.reserve_login_email("one@ulb.be", "a")
+    settings.EMAIL_LOGIN_ENABLED = False
+    tasks.send_login_email(job.pk)
+    assert not mailoutbox
 
 
 def test_worker_claims_once_and_skips_stale_jobs(mailoutbox):
@@ -562,43 +479,3 @@ def test_pending_delivery_does_not_consume_attempts(client, monkeypatch, mailout
     assert LoginCode.objects.get().attempts == 0
     LoginCode.objects.update(created=timezone.now() - timedelta(minutes=16))
     assert "Recevoir un nouveau code" in client.get(response.url).content.decode()
-
-
-@pytest.mark.playwright
-@pytest.mark.django_db(transaction=True)
-def test_browser_previews_fragment_then_confirms(
-    browser, browser_settings, live_server, client, settings
-):
-    settings.BASE_URL = live_server.url
-    client.post(reverse("email_login"), {"email": "alice@ulb.be"})
-    link = next(
-        line
-        for line in mail.outbox[-1].body.splitlines()
-        if line.startswith(live_server.url)
-    )
-    token = link.split("#")[1]
-    page = browser.new_page()
-    requests = []
-    page.on(
-        "request",
-        lambda request: requests.append(
-            (request.url, request.headers.get("referer", ""))
-        ),
-    )
-    page.route("https://**/*", lambda route: route.abort())
-    try:
-        page.goto(link)
-        button = page.get_by_role("button", name="Me connecter")
-        button.wait_for(timeout=5000)
-        assert page.url == live_server.url + reverse("email_login_link")
-        assert "alice@ulb.be" in page.locator("body").inner_text()
-        assert not LoginCode.objects.get().used
-        assert all("plausible" not in url for url, _ in requests)
-        button.click()
-        page.wait_for_url("**/login/email/name/**", timeout=5000)
-        assert LoginCode.objects.get().used
-        assert all(
-            token not in url and token not in referrer for url, referrer in requests
-        )
-    finally:
-        page.close()

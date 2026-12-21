@@ -43,7 +43,8 @@ deploy's `git checkout`. The `dochub-gunicorn` and `dochub-celery` systemd units
 
 ## Email login during a CAS outage
 
-When setting `CAS_ENABLED=False`, restart both Gunicorn and Celery with the same
+Set `EMAIL_LOGIN_ENABLED=True` to offer email codes alongside CAS for existing
+accounts. The default is CAS only. Restart both Gunicorn and Celery with the same
 settings. Check that the Redis broker, Celery worker and SMTP delivery are
 working.
 

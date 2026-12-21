@@ -176,10 +176,16 @@
 :is(.landing-hero, .landing-copy) .subhead { font-size: 18px; line-height: 1.5; color: var(--ink-soft); max-width: 34rem; margin: 0 0 calc(var(--grid) * 1.5); }
 .landing-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; }
 
-/* The email login form in the call to action, when CAS is off (_login_cta.html). */
-.landing-login { width: 100%; max-width: 34rem; }
-.landing-login-row { display: flex; flex-wrap: wrap; gap: 8px; }
-.landing-login-row .form-control { flex: 1 1 16rem; min-height: calc(var(--grid) * 3.5); font-size: 15px; }
+.landing-login .form-control { min-height: calc(var(--grid) * 3.5); font-size: 15px; }
+.landing-cta .landing-login {
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+    max-width: 34rem;
+    gap: 8px;
+    .form-label { width: 100%; margin: 0; }
+    .form-control { flex: 1 1 16rem; }
+}
 
 /* The home page with the email login: the copy on the left, the login card on the right (_login_card.html). */
 .landing-hero:has(> .landing-login-card) {
@@ -208,7 +214,7 @@
     .landing-login-intro { margin: 0 0 calc(var(--grid) * 1.5); color: var(--ink-soft); font-size: 14px; line-height: 1.5; }
     form { display: flex; flex-direction: column; gap: calc(var(--grid) * 0.75); }
     .form-label { margin: 0; }
-    .form-control { min-height: calc(var(--grid) * 3.5); font-size: 15px; background: var(--bg-raised); }
+    .form-control { background: var(--bg-raised); }
     .btn { width: 100%; margin-top: calc(var(--grid) / 2); }
 }
 
@@ -289,7 +295,6 @@
 
 .login-card .login-card-action { margin-top: calc(var(--grid) * 1.5); }
 .login-card .login-card-notice { text-align: left; }
-.login-card input[type="email"] { min-height: calc(var(--grid) * 3.5); font-size: 15px; }
 .login-card h1 + .login-card-notice { margin-top: calc(var(--grid) * 1.5); }
 .login-card-help { font-size: 13px; }
 .login-card-help a { color: var(--ink-soft); text-decoration: underline; text-underline-offset: 2px; }
