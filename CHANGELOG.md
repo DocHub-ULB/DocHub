@@ -4,6 +4,14 @@ This page tries to contain all use facing changes made on DocHub.
 
 # Unreleased
 
+# 2026.12.0
+
+ * Let you share a document anonymously: check a box on the upload form and nobody can see who shared it. You can't edit or delete it afterwards, only moderators can
+ * Let existing users sign in with a code sent by email, alongside the ULB login
+ * Keep the footer at the bottom of the logged-out pages without a useless scrollbar, and split it on two lines so it no longer wraps in the middle of words
+ * Load the home page photo sooner, so the page shows up faster on phones
+ * Add an icon for when you add DocHub to the home screen of an iPhone or iPad
+
 # 2026.11.0
 
  * Add a bulk upload page to share a whole folder: pick a folder with one subfolder per course, check where each file goes, then send them all. You can set tags in the file names with a "#", for example "#exa #cor Examen juin.pdf"
