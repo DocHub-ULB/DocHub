@@ -105,3 +105,22 @@ class CasFailure(models.Model):
 
     def __str__(self):
         return f"{self.code} ({self.created:%Y-%m-%d %H:%M})"
+
+
+class LoginCode(models.Model):
+    """A one-time email code. An empty hash means delivery is pending."""
+
+    created = models.DateTimeField(auto_now_add=True, db_index=True)
+    email = models.CharField(max_length=512, db_index=True)
+    source_hash = models.CharField(max_length=64, db_index=True, default="")
+    delivery_failed = models.BooleanField(default=False)
+    code_hash = models.CharField(max_length=128)
+    next_url = models.CharField(max_length=2048, blank=True, default="")
+    attempts = models.PositiveSmallIntegerField(default=0)
+    used = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["-created"]
+
+    def __str__(self):
+        return f"{self.email} ({self.created:%Y-%m-%d %H:%M})"

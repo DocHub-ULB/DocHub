@@ -79,6 +79,7 @@ def index(request):
             "documents": floor(Document.objects.count()),
             "pages": floor(page_count, 2),
             "users": floor(User.objects.count()),
+            "next": request.GET.get("next", ""),
         }
         return render(request, "index.html", context)
 

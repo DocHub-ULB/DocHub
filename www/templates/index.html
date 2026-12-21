@@ -27,8 +27,9 @@
     <body class="landing-page">
         <main class="page">
             <section class="landing-hero">
+                {# Outside the copy, so the optional login card lines up with the title. #}
+                {% include "_landing_head.html" %}
                 <div class="landing-hero-copy">
-                    {% include "_landing_head.html" %}
                     <h1>Les <em class="lede">notes</em> et <em class="lede">examens</em> de tes cours à l'ULB, partagés entre étudiant·es</h1>
                     <p class="subhead">
                         Les notes, résumés et anciens examens que les étudiant·es de l'ULB partagent pour
@@ -51,20 +52,26 @@
                     </dl>
 
                     <div class="landing-cta">
-                        <a class="btn btn-accent btn-lg" href="{% login_url %}" id="login_link">
+                        <a class="btn btn-accent btn-lg" id="login_link"
+                           href="{% login_url next cas=EMAIL_LOGIN_ENABLED %}">
                             {% include "icons/log-in.html" %}
                             Connexion avec ton compte ULB
                         </a>
                     </div>
 
                     <p class="landing-fineprint">
-                        {% include "_login_trust.html" %}
+                        {# The button above always goes to CAS, so the text always talks about CAS. #}
+                        {% include "_login_trust.html" with EMAIL_LOGIN_ENABLED=False %}
                         C'est gratuit et sans pub.
                         {% if debug %}
                             <br>Dev&nbsp;: tu peux aussi <a href="{% url 'syslogin' %}">syslogin</a>.
                         {% endif %}
                     </p>
                 </div>
+
+                {% if EMAIL_LOGIN_ENABLED %}
+                    {% include "_login_card.html" %}
+                {% endif %}
             </section>
         </main>
 

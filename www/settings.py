@@ -82,6 +82,7 @@ TEMPLATES = [
                 "django.template.context_processors.tz",
                 "django.contrib.messages.context_processors.messages",
                 "www.context_processors.version",
+                "www.context_processors.login_method",
             ],
         },
     },
@@ -119,6 +120,32 @@ AUTHENTICATION_BACKENDS = [
     "users.authBackend.UlbCasBackend",
     "django.contrib.auth.backends.ModelBackend",
 ]
+
+# Offer email codes alongside CAS for existing accounts.
+EMAIL_LOGIN_ENABLED = env.bool("EMAIL_LOGIN_ENABLED", default=False)
+
+# Outgoing email. In production, set EMAIL_HOST, and if needed EMAIL_PORT,
+# EMAIL_USERNAME, EMAIL_PASSWORD and EMAIL_USE_TLS / EMAIL_USE_SSL.
+# Without EMAIL_HOST, Django prints the emails in the console.
+if env("EMAIL_HOST", default=None):
+    MAILERS = {
+        "default": {
+            "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
+            "OPTIONS": {
+                "host": env("EMAIL_HOST"),
+                "port": env.int("EMAIL_PORT", default=587),
+                "username": env("EMAIL_USERNAME", default=""),
+                "password": env("EMAIL_PASSWORD", default=""),
+                "use_tls": env.bool("EMAIL_USE_TLS", default=True),
+                "use_ssl": env.bool("EMAIL_USE_SSL", default=False),
+                # Bound SMTP waits on the shared Celery worker.
+                "timeout": 10,
+            },
+        }
+    }
+else:
+    MAILERS = {"default": {"BACKEND": "django.core.mail.backends.console.EmailBackend"}}
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="DocHub <contact@dochub.be>")
 
 # Internationalization
 # https://docs.djangoproject.com/en/6.0/topics/i18n/
@@ -210,8 +237,13 @@ else:
         sentry_sdk.init(
             dsn=SENTRY_DSN,
             traces_sample_rate=1.0,
-            # Do not send who the user is (id, email, IP) or their cookies.
-            data_collection={"user_info": False, "cookies": {"mode": "off"}},
+            # Login secrets can appear in POST bodies and worker/view locals.
+            data_collection={
+                "user_info": False,
+                "cookies": {"mode": "off"},
+                "http_bodies": [],
+                "stack_frame_variables": False,
+            },
         )
 
     SESSION_ENGINE = "django.contrib.sessions.backends.cached_db"

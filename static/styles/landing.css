@@ -175,6 +175,133 @@
 
 :is(.landing-hero, .landing-copy) .subhead { font-size: 18px; line-height: 1.5; color: var(--ink-soft); max-width: 34rem; margin: 0 0 calc(var(--grid) * 1.5); }
 .landing-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; }
+
+.landing-login .form-control { min-height: calc(var(--grid) * 3.5); font-size: 15px; }
+.landing-cta .landing-login {
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+    max-width: 34rem;
+    gap: 8px;
+    .form-label { width: 100%; margin: 0; }
+    .form-control { flex: 1 1 16rem; }
+}
+
+/* The home page with the email login: the copy on the left, the login card on the right (_login_card.html). */
+.landing-hero:has(> .landing-login-card) {
+    display: grid;
+    grid-template-columns: minmax(0, 40rem) minmax(0, 23rem);
+    /* The card stays next to the text rather than against the right edge. */
+    justify-content: start;
+    align-items: start;
+    column-gap: calc(var(--grid) * 5);
+
+    /* The logo row goes over both columns, so the card's top lines up with the title. */
+    > .landing-hero-head { grid-column: 1 / -1; }
+}
+
+/* Warm colours distinguish the temporary fallback from the blue ULB login. */
+.landing-login-card {
+    --accent: #b94b0b;
+    --accent-soft: #ffdfbf;
+    margin-top: calc(var(--grid) / 2);
+    padding: calc(var(--grid) * 1.5) 24px 24px;
+    background: rgb(255 246 234 / 88%);
+    border: 1px solid #f1b883;
+    border-radius: calc(var(--radius) * 2);
+    box-shadow: var(--shadow-card);
+    backdrop-filter: blur(14px) saturate(1.2);
+
+    h2 { margin: 0 0 var(--grid); color: var(--accent); font-size: 34px; line-height: calc(var(--grid) * 3); }
+    .landing-login-intro { margin: 0 0 calc(var(--grid) * 1.5); color: var(--ink-soft); font-size: 14px; line-height: 1.5; }
+    form { display: flex; flex-direction: column; gap: calc(var(--grid) * 0.75); }
+    .form-label { margin: 0; }
+    .form-control { background: var(--bg-raised); }
+    .btn { width: 100%; margin-top: calc(var(--grid) / 2); }
+}
+
+.landing-login-note {
+    display: flex;
+    gap: 10px;
+    margin: calc(var(--grid) * 1.5) 0 0;
+    padding: var(--grid) 14px;
+    color: var(--ink-soft);
+    background: color-mix(in srgb, var(--accent-soft) 65%, transparent);
+    border-radius: var(--radius);
+    font-size: 13px;
+    line-height: 1.5;
+
+    > svg {
+        flex-shrink: 0;
+        width: 20px;
+        height: 20px;
+        color: var(--accent);
+    }
+}
+
+/* No room beside the copy: the card goes under it. */
+@media (max-width: 1100px) {
+    .landing-hero:has(> .landing-login-card) { display: block; }
+    .landing-login-card { max-width: 34rem; margin-top: calc(var(--grid) * 2); }
+}
+
+@media (max-width: 640px) {
+    .landing-login-card { padding-inline: 16px; }
+}
+
+/*
+ * A small card in the middle of the page, for one short step of the login
+ * (users/templates/users/email_login/code.html).
+ */
+.landing-copy:has(> .login-card) { max-width: none; }
+
+.login-card {
+    max-width: 26rem;
+    margin: calc(var(--grid) * 3) auto 0;
+    padding: calc(var(--grid) * 2) 28px;
+    text-align: center;
+    background: var(--bg-raised);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-card);
+
+    h1 { margin: 0 0 var(--grid); font-size: 34px; line-height: calc(var(--grid) * 2.5); }
+    p { margin: 0; color: var(--ink-soft); line-height: 1.5; overflow-wrap: anywhere; }
+    form { display: flex; flex-direction: column; gap: var(--grid); margin: calc(var(--grid) * 1.5) 0; }
+    .form-label { margin: 0; }
+    .btn { width: 100%; }
+}
+
+/* Six digits, spaced out, so the code reads like the one in the email. */
+.login-code-input {
+    min-height: calc(var(--grid) * 4);
+    padding-left: 0.5em; /* balances the letter-spacing after the last digit */
+    font: 500 30px var(--font-mono);
+    letter-spacing: 0.5em;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+
+    &::placeholder { color: var(--ink-faint); }
+
+    /* A wrong code: Django sets aria-invalid on the field. */
+    &[aria-invalid="true"] {
+        color: var(--danger);
+        background: var(--danger-tint);
+        border-width: 2px;
+
+        &:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 20%, transparent); }
+    }
+}
+
+.login-card .login-card-action { margin-top: calc(var(--grid) * 1.5); }
+.login-card .login-card-notice { text-align: left; }
+.login-card h1 + .login-card-notice { margin-top: calc(var(--grid) * 1.5); }
+.login-card-help { font-size: 13px; }
+.login-card-help a { color: var(--ink-soft); text-decoration: underline; text-underline-offset: 2px; }
+
+@media (max-width: 640px) {
+    .login-card { margin-top: var(--grid); padding-inline: 16px; }
+}
 .landing-fineprint { margin: var(--grid) 0 0; font-size: 13px; line-height: 1.5; color: var(--ink-faint); }
 .landing-fineprint a { color: var(--ink-soft); text-decoration: underline; text-underline-offset: 2px; }
 

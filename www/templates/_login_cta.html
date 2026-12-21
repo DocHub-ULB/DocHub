@@ -1,0 +1,11 @@
+{% load login_url %}
+<div class="landing-cta">
+    {% if not EMAIL_LOGIN_ENABLED %}
+        <a class="btn btn-accent btn-lg" href="{% login_url next %}" id="login_link">
+            {% include "icons/log-in.html" %}
+            Connexion avec ton compte ULB
+        </a>
+    {% else %}
+        {% include "users/email_login/_form.html" with form=email_login_form %}
+    {% endif %}
+</div>

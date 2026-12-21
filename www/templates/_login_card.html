@@ -1,0 +1,17 @@
+<aside class="landing-login-card" aria-labelledby="landing-login-title">
+    <h2 id="landing-login-title"><em>Plan</em> B</h2>
+    <p class="landing-login-intro">
+        L'ULB répare encore ses systèmes informatiques après la panne, alors la
+        connexion avec ton compte ULB ne marche peut-être pas. En attendant,
+        si tu as déjà un compte DocHub, on peut t'envoyer un code par email.
+    </p>
+
+    {% include "users/email_login/_form.html" with form=email_login_form %}
+
+    <p class="landing-login-note">
+        {% include "icons/sparkles.html" %}
+        <span>
+            On t'envoie un code à 6 chiffres sur ton adresse ULB. Pas de compte ou de mot de passe à créer.
+        </span>
+    </p>
+</aside>

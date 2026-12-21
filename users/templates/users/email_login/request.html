@@ -1,0 +1,13 @@
+{% extends "base_public.html" %}
+
+{% block analytics %}{% endblock %}
+
+{% block title %}Connexion — DocHub{% endblock %}
+
+{% block content %}
+    <div class="login-card">
+        <h1><em>Oups</em>, réessaie&nbsp;!</h1>
+
+        {% include "users/email_login/_form.html" %}
+    </div>
+{% endblock content %}

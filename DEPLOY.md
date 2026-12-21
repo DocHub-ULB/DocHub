@@ -41,6 +41,19 @@ If any step fails, `set -e` stops the script before restarting services, so the 
 `--frozen` is mandatory: without it, `uv run` rewrites `uv.lock`'s dynamic `exclude-newer` timestamp on every invocation, leaving a dirty working tree that breaks the next
 deploy's `git checkout`. The `dochub-gunicorn` and `dochub-celery` systemd units pass `--frozen` for the same reason.
 
+## Email login during a CAS outage
+
+Set `EMAIL_LOGIN_ENABLED=True` to offer email codes alongside CAS for existing
+accounts. The default is CAS only. Restart both Gunicorn and Celery with the same
+settings. Check that the Redis broker, Celery worker and SMTP delivery are
+working.
+
+The login rate limiter uses the client address that Caddy supplies in
+`X-Forwarded-For` over the Gunicorn Unix socket. Keep Caddy as the trusted
+entry point to that socket. Direct TCP connections use the peer address.
+If the proxy topology changes, review `source_hash` in `users/email_login.py`
+before deployment, especially if many clients would share one proxy address.
+
 ## GitHub secret
 
 `DEPLOY_WEBHOOK_SECRET` (repo Settings > Secrets and variables > Actions) must match the secret in `/etc/webhook/hooks.json` on the server.

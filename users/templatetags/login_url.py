@@ -9,17 +9,12 @@
 
 from django import template
 from django.urls import reverse
-from django.utils.http import urlencode
 
 register = template.Library()
 
 
 @register.simple_tag(name="login_url")
-def login_url(next=None):
-    base = reverse("login")
-
-    if next:
-        qs = urlencode({"next": next})
-        return f"{base}?{qs}"
-    else:
-        return base
+def login_url(next=None, *, cas=False):
+    return reverse(
+        "cas_login" if cas else "login", query={"next": next} if next else {}
+    )

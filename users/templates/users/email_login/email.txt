@@ -1,0 +1,9 @@
+Salut !
+
+Ton code de connexion DocHub est {{ code }}.
+
+Tape-le dans la page où tu l'as demandé. Il marche une seule fois, pendant {{ validity_minutes }} minutes à partir de ta demande.
+
+Si tu n'as pas demandé ce code, tu peux ignorer cet email.
+
+À bientôt sur DocHub !
