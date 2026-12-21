@@ -1,4 +1,4 @@
-{% load humanize static %}
+{% load humanize login_url static %}
 <!doctype html>
 <html lang="fr">
 
@@ -51,14 +51,21 @@
                         </div>
                     </dl>
 
-                    {% if CAS_ENABLED %}
-                        {% include "_login_cta.html" %}
-                    {% endif %}
+                    {% comment %}
+                    The CAS button stays even when CAS is off, beside the email login
+                    card: it then goes to cas_login, which always tries CAS.
+                    {% endcomment %}
+                    <div class="landing-cta">
+                        <a class="btn btn-accent btn-lg" id="login_link"
+                           href="{% if CAS_ENABLED %}{% login_url %}{% else %}{% url 'cas_login' %}{% endif %}">
+                            {% include "icons/log-in.html" %}
+                            Connexion avec ton compte ULB
+                        </a>
+                    </div>
 
                     <p class="landing-fineprint">
-                        {% if CAS_ENABLED %}
-                            {% include "_login_trust.html" %}
-                        {% endif %}
+                        {# The button above always goes to CAS, so the text always talks about CAS. #}
+                        {% include "_login_trust.html" with CAS_ENABLED=True %}
                         C'est gratuit et sans pub.
                         {% if debug %}
                             <br>Dev&nbsp;: tu peux aussi <a href="{% url 'syslogin' %}">syslogin</a>.

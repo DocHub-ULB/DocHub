@@ -145,7 +145,9 @@ def test_home_page_has_the_email_field_when_cas_is_off(client, settings):
     html = client.get(reverse("index")).content.decode()
     assert 'action="/login/email/"' in html
     assert 'name="email"' in html
-    assert "auth.ulb.be" not in html
+    # The CAS button stays, but goes to cas_login.
+    assert f'href="{reverse("cas_login")}"' in html
+    assert "auth.ulb.be" in html
 
 
 def test_home_page_has_the_cas_button_when_cas_is_on(client, settings):

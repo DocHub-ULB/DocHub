@@ -1,9 +1,16 @@
 {% comment %}
 The email login card beside the hero of the logged-out home page, when CAS is
-off (users/email_login.py). Pass `next` for the page to open after the login.
+off (users/email_login.py). The email login is only a stopgap while the ULB
+repairs its IT systems: the card says so, and the CAS button stays next to it.
+Pass `next` for the page to open after the login.
 {% endcomment %}
 <aside class="landing-login-card" aria-labelledby="landing-login-title">
-    <h2 id="landing-login-title"><em>Connecte</em>-toi</h2>
+    <h2 id="landing-login-title"><em>Plan</em> B</h2>
+    <p class="landing-login-intro">
+        L'ULB répare encore ses systèmes informatiques après la panne, alors la
+        connexion avec ton compte ULB ne marche peut-être pas. En attendant,
+        connecte-toi avec ton adresse ULB&nbsp;: on t'y envoie un lien et un code.
+    </p>
 
     <form method="post" action="{% url 'email_login' %}">
         {% csrf_token %}
@@ -11,7 +18,7 @@ off (users/email_login.py). Pass `next` for the page to open after the login.
         <input type="email" name="email" id="landing-login-email" class="form-control"
                placeholder="prenom.nom@ulb.be" autocomplete="email" required>
         <input type="hidden" name="next" value="{{ next|default:'' }}">
-        <button type="submit" class="btn btn-accent btn-lg" id="login_link">
+        <button type="submit" class="btn btn-accent btn-lg">
             Se connecter avec l'email
         </button>
     </form>

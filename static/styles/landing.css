@@ -205,6 +205,7 @@
     backdrop-filter: blur(14px) saturate(1.2);
 
     h2 { margin: 0 0 var(--grid); font-size: 34px; line-height: calc(var(--grid) * 3); }
+    .landing-login-intro { margin: 0 0 calc(var(--grid) * 1.5); color: var(--ink-soft); font-size: 14px; line-height: 1.5; }
     form { display: flex; flex-direction: column; gap: calc(var(--grid) * 0.75); }
     .form-label { margin: 0; }
     .form-control { min-height: calc(var(--grid) * 3.5); font-size: 15px; background: var(--bg-raised); }
