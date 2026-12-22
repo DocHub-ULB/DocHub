@@ -1,9 +1,7 @@
 """The bulk upload page in a real browser: pick a folder, check it, send it.
 
-The screenshots land in ``screenshots/bulk_upload/``.
-
-    uv sync --group playwright && uv run playwright install chromium
-    uv run pytest -m playwright documents/tests/bulk_upload_playwright_test.py
+uv sync --group playwright && uv run playwright install chromium
+uv run pytest -m playwright documents/tests/bulk_upload_playwright_test.py
 """
 
 import json
@@ -23,8 +21,6 @@ pytest.importorskip("playwright.sync_api")
 pytestmark = [pytest.mark.playwright, pytest.mark.network, pytest.mark.django_db]
 
 FILES = django_settings.BASE_DIR / "documents" / "tests" / "files"
-SCREENSHOT_DIR = django_settings.BASE_DIR / "screenshots" / "bulk_upload"
-VIEWPORT = {"width": 1280, "height": 1000}
 
 
 @pytest.fixture
@@ -46,20 +42,17 @@ def folder(tmp_path):
 
 def test_bulk_upload(live_server, logged_in_page, user, folder):
     course = Course.objects.create(name="Algorithmique 1", slug="info-f101")
-    SCREENSHOT_DIR.mkdir(parents=True, exist_ok=True)
 
     with (
         patch("documents.models.process_document.delay"),
-        logged_in_page(user, viewport=VIEWPORT) as page,
+        logged_in_page(user) as page,
     ):
         page.goto(live_server.url + reverse("document_upload"))
-        page.screenshot(path=SCREENSHOT_DIR / "0-upload.png", full_page=True)
         page.locator(".upload-picker-bulk").click()
         page.wait_for_url(live_server.url + reverse("document_bulk_upload"))
 
         page.get_by_text("Trucs et astuces").click()
         assert page.locator(".bulk-tips-tags").is_visible()
-        page.screenshot(path=SCREENSHOT_DIR / "1-prepare.png", full_page=True)
         page.get_by_role("link", name="Mes fichiers sont prêts").click()
         picker = page.locator("input[webkitdirectory]")
 
@@ -73,7 +66,6 @@ def test_bulk_upload(live_server, logged_in_page, user, folder):
         assert "Anciens_examens" in page.locator(".bulk-summary-folder").inner_text()
         current = page.locator('.bulk-steps [aria-current="step"]')
         assert "Vérifie" in current.inner_text()
-        page.screenshot(path=SCREENSHOT_DIR / "2-plan.png", full_page=True)
 
         page.get_by_role("button", name="Envoyer les 2 fichiers").click()
         page.wait_for_selector("[data-status=done]")
@@ -83,7 +75,6 @@ def test_bulk_upload(live_server, logged_in_page, user, folder):
         count = page.locator(".bulk-summary-count").inner_text()
         assert "2 fichiers envoyés pour 1 cours" in count
         assert page.locator("progress").get_attribute("value") == "2"
-        page.screenshot(path=SCREENSHOT_DIR / "3-sent.png", full_page=True)
 
 
 def test_browser_checks_once_then_uploads_after_confirmation(

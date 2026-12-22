@@ -59,7 +59,7 @@ exclude-newer-package = { django = false, brotli = false, certifi = false, pypdf
 [tool.pytest.ini_options]
 norecursedirs = ".venv ve ve3 static media .git node_modules"
 DJANGO_SETTINGS_MODULE="www.test_settings"
-addopts = "--reuse-db -m 'not playwright'"
+addopts = "--reuse-db -m 'not playwright and not screenshots'"
 filterwarnings = [
     "error::DeprecationWarning",
     "error::PendingDeprecationWarning",
@@ -73,6 +73,7 @@ markers = """
     celery: uses celery tasks
     postgresql: needs a postgresql database to run
     playwright: heavy browser tests (deselected by default; run with '-m playwright')
+    screenshots: the screenshot tour in visual/ (deselected by default; run with '-m screenshots')
 """
 
 [tool.ruff.lint]
