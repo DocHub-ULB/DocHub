@@ -4,6 +4,8 @@ This page tries to contain all use facing changes made on DocHub.
 
 # Unreleased
 
+ * Show moderators the date of each pending moderator request on the moderator management page
+
 # 2026.12.0
 
  * Let you share a document anonymously: check a box on the upload form and nobody can see who shared it. You can't edit or delete it afterwards, only moderators can

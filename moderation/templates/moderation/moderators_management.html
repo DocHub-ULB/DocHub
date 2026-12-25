@@ -45,6 +45,8 @@
                         </div>
 
                         <dl class="meta-list">
+                            <dt>Demande envoyée le</dt>
+                            <dd>{{ req.created|date:"d/m/Y" }} ({{ req.created|timesince }})</dd>
                             <dt>Faculté</dt>
                             <dd>{{ req.get_faculty_display }}</dd>
                             <dt>Rôle</dt>
